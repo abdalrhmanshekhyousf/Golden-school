@@ -1,0 +1,146 @@
+import React, { useState, useEffect, useRef } from 'react';
+import { Bell, Search, User, CheckCircle2, Megaphone, Trash2 } from 'lucide-react';
+
+export default function Navbar() {
+  const [notifications, setNotifications] = useState(() => {
+    const saved = localStorage.getItem('school_global_notifications');
+    return saved ? JSON.parse(saved) : [
+      { id: 1, title: 'إعلان إداري هام', message: 'تبدأ الامتحانات الشهرية المنتصف القادم، يرجى الاستعداد.', sender: 'الإدارة المدرسية', time: 'منذ ساعتين', read: false },
+      { id: 2, title: 'واجب جديد في الرياضيات', message: 'تم إدراج وظيفة الجبر رقم (3)، يرجى تسليمها في الموعد المحدد.', sender: 'أ. سامر الأحمد', time: 'منذ 5 ساعات', read: false }
+    ];
+  });
+
+  const [showDropdown, setShowDropdown] = useState(false);
+  const dropdownRef = useRef(null);
+
+  // تحديث التخزين المحلي للإشعارات
+  useEffect(() => {
+    localStorage.setItem('school_global_notifications', JSON.stringify(notifications));
+  }, [notifications]);
+
+  // إغلاق القائمة عند النقر خارجها
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+        setShowDropdown(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
+  const unreadCount = notifications.filter(n => !n.read).length;
+
+  const handleMarkAllAsRead = () => {
+    const updated = notifications.map(n => ({ ...n, read: true }));
+    setNotifications(updated);
+  };
+
+  const handleClearNotifications = () => {
+    setNotifications([]);
+  };
+
+  return (
+    <header className="bg-white border-b border-gray-100 px-6 py-4 flex items-center justify-between sticky top-0 z-40 shadow-xs" dir="rtl">
+      {/* بحث سريع */}
+      <div className="flex items-center gap-3 bg-gray-50 border border-gray-200/80 px-4 py-2 rounded-2xl w-72 max-w-sm">
+        <Search className="w-4 h-4 text-gray-400" />
+        <input
+          type="text"
+          placeholder="ابحث عن مادة، واجب، أو إعلان..."
+          className="bg-transparent border-none text-xs font-bold text-gray-800 focus:outline-none w-full"
+        />
+      </div>
+
+      {/* أزرار الإشعارات وحساب المستخدم */}
+      <div className="flex items-center gap-4 relative" ref={dropdownRef}>
+       
+        {/* زر الإشعارات */}
+        <div className="relative">
+          <button
+            onClick={() => setShowDropdown(!showDropdown)}
+            className="w-11 h-11 rounded-2xl bg-gray-50 hover:bg-gray-100 border border-gray-200/60 flex items-center justify-center text-gray-700 relative transition-all cursor-pointer"
+          >
+            <Bell className="w-5 h-5 text-gray-600" />
+            {unreadCount > 0 && (
+              <span className="absolute -top-1 -right-1 w-5 h-5 bg-rose-500 text-white text-[10px] font-black rounded-full flex items-center justify-center shadow-md animate-pulse">
+                {unreadCount}
+              </span>
+            )}
+          </button>
+
+          {/* القائمة المنسدلة للإشعارات */}
+          {showDropdown && (
+            <div className="absolute left-0 mt-3 w-80 sm:w-96 bg-white rounded-3xl shadow-2xl border border-gray-100 p-4 z-50 space-y-4 animate-in fade-in slide-in-from-top-2 duration-200">
+              <div className="flex items-center justify-between border-b border-gray-100 pb-3">
+                <div className="flex items-center gap-2">
+                  <Megaphone className="w-4 h-4 text-blue-600" />
+                  <h4 className="text-sm font-black text-gray-900">الإشعارات والتنبيهات</h4>
+                </div>
+                <div className="flex items-center gap-2">
+                  {unreadCount > 0 && (
+                    <button
+                      onClick={handleMarkAllAsRead}
+                      className="text-[10px] font-bold text-blue-600 hover:underline cursor-pointer"
+                    >
+                      تحديد الكل مقروء
+                    </button>
+                  )}
+                  <button
+                    onClick={handleClearNotifications}
+                    className="text-[10px] font-bold text-rose-500 hover:underline cursor-pointer"
+                  >
+                    حذف الكل
+                  </button>
+                </div>
+              </div>
+
+              <div className="max-h-80 overflow-y-auto space-y-2.5 pr-1">
+                {notifications.length === 0 ? (
+                  <div className="py-8 text-center text-xs text-gray-400 font-bold">
+                    لا توجد إشعارات جديدة حالياً.
+                  </div>
+                ) : (
+                  notifications.map((notif) => (
+                    <div
+                      key={notif.id}
+                      className={`p-3.5 rounded-2xl border transition-all space-y-1 ${
+                        notif.read ? 'bg-gray-50/60 border-gray-100' : 'bg-blue-50/50 border-blue-100'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-black text-gray-900">{notif.title}</span>
+                        <span className="text-[10px] text-gray-400 font-semibold">{notif.time}</span>
+                      </div>
+                      <p className="text-xs text-gray-600 font-medium">{notif.message}</p>
+                      <div className="flex items-center justify-between pt-1">
+                        <span className="text-[10px] bg-white px-2 py-0.5 rounded-lg text-blue-700 font-bold border border-gray-100">
+                          {notif.sender}
+                        </span>
+                        {!notif.read && (
+                          <span className="w-2 h-2 rounded-full bg-blue-600"></span>
+                        )}
+                      </div>
+                    </div>
+                  ))
+                )}
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* معلومات المستخدم المصغرة */}
+        <div className="flex items-center gap-3 bg-gray-50 border border-gray-200/60 px-4 py-2 rounded-2xl">
+          <div className="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center font-black text-xs shadow-sm">
+            ع.ش
+          </div>
+          <div className="hidden sm:block text-right">
+            <span className="block text-xs font-black text-gray-900">عبد الرحمن شيخ يوسف</span>
+            <span className="text-[10px] text-gray-500 font-bold">طالب - تقنيات حاسوب</span>
+          </div>
+        </div>
+
+      </div>
+    </header>
+  );
+}

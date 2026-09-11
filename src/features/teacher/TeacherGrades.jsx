@@ -1,0 +1,384 @@
+import React, { useState } from 'react';
+import {
+  FileText,
+  Award,
+  PlusCircle,
+  CheckCircle2,
+  Clock,
+  BookOpen,
+  Users,
+  Save,
+  Sparkles,
+  X,
+  Send,
+  CheckCircle
+} from 'lucide-react';
+import Sidebar from '../../components/Sidbar';
+import Navbar from '../../components/Navbar';
+
+export default function TeacherGrades() {
+  // قائمة الواجبات المتاحة
+  const [assignments, setAssignments] = useState([
+    { id: 1, title: 'وظيفية الجبر رقم (3)', subject: 'رياضيات', className: 'الصف الثامن (أ)', dueDate: '2026-09-12', totalMarks: 20 },
+    { id: 2, title: 'اختبار قصير - المعادلات', subject: 'رياضيات', className: 'الصف التاسع (ب)', dueDate: '2026-09-15', totalMarks: 30 },
+  ]);
+
+  // الواجب المحدد حالياً للعرض أو التصحيح
+  const [selectedAssignment, setSelectedAssignment] = useState(assignments[0]);
+
+  // حالة نافذة إضافة واجب جديد
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [newAssignment, setNewAssignment] = useState({
+    title: '',
+    subject: 'رياضيات',
+    className: 'الصف الثامن (أ)',
+    dueDate: '',
+    totalMarks: 20
+  });
+
+  // تسليمات الطلاب للواجب المحدد مع علامات التصحيح
+  const [submissions, setSubmissions] = useState({
+    1: [ // واجب رقم 1
+      { studentId: 1, studentName: 'سارة خالد', status: 'تم التسليم', submittedDate: '2026-09-06', grade: 18, feedback: 'ممتاز ومرتب' },
+      { studentId: 2, studentName: 'عمر ياسر', status: 'تم التسليم', submittedDate: '2026-09-07', grade: 15, feedback: 'بحاجة لتدقيق السؤال الثاني' },
+      { studentId: 3, studentName: 'يوسف محمد', status: 'لم يتم التسليم', submittedDate: '-', grade: '', feedback: '' },
+      { studentId: 4, studentName: 'لين عبدالله', status: 'تم التسليم', submittedDate: '2026-09-06', grade: 20, feedback: 'إجابة نموذجية مثالية' },
+    ],
+    2: [ // واجب رقم 2
+      { studentId: 1, studentName: 'سارة خالد', status: 'تم التسليم', submittedDate: '2026-09-07', grade: 28, feedback: 'رائع جداً' },
+      { studentId: 2, studentName: 'عمر ياسر', status: 'لم يتم التسليم', submittedDate: '-', grade: '', feedback: '' },
+    ]
+  });
+
+  const [successMsg, setSuccessMsg] = useState(false);
+
+  // إضافة واجب جديد
+  const handleAddAssignment = (e) => {
+    e.preventDefault();
+    if (!newAssignment.title || !newAssignment.dueDate) return;
+
+    const newId = assignments.length + 1;
+    const createdAssignment = { id: newId, ...newAssignment };
+   
+    setAssignments([...assignments, createdAssignment]);
+    setSubmissions({
+      ...submissions,
+      [newId]: [
+        { studentId: 1, studentName: 'سارة خالد', status: 'لم يتم التسليم', submittedDate: '-', grade: '', feedback: '' },
+        { studentId: 2, studentName: 'عمر ياسر', status: 'لم يتم التسليم', submittedDate: '-', grade: '', feedback: '' },
+      ]
+    });
+
+    setSelectedAssignment(createdAssignment);
+    setIsModalOpen(false);
+    setNewAssignment({ title: '', subject: 'رياضيات', className: 'الصف الثامن (أ)', dueDate: '', totalMarks: 20 });
+  };
+
+  // تعديل درجة طالب أو ملاحظاته في الواجب الحالي
+  const handleGradeChange = (studentId, field, value) => {
+    const currentSubList = submissions[selectedAssignment.id] || [];
+    const updatedList = currentSubList.map(sub => {
+      if (sub.studentId === studentId) {
+        return { ...sub, [field]: value };
+      }
+      return sub;
+    });
+
+    setSubmissions({
+      ...submissions,
+      [selectedAssignment.id]: updatedList
+    });
+    setSuccessMsg(false);
+  };
+
+  const handleSaveAll = () => {
+    setSuccessMsg(true);
+    setTimeout(() => setSuccessMsg(false), 4000);
+  };
+
+  const currentSubmissions = submissions[selectedAssignment.id] || [];
+
+  return (
+    <div className="min-h-screen bg-gray-50 flex font-sans" dir="rtl">
+      {/* السايدبار الذكي */}
+      <Sidebar />
+
+      <div className="flex-1 flex flex-col min-w-0">
+        {/* النافبار الذكي */}
+        <Navbar />
+
+        <main className="p-6 lg:p-8 space-y-8 max-w-7xl mx-auto w-full">
+         
+          {/* بانر العنوان */}
+          <div className="bg-gradient-to-r from-blue-900 via-indigo-900 to-blue-950 p-8 rounded-3xl text-white shadow-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-6 relative overflow-hidden">
+            <div className="absolute -left-12 -bottom-12 w-64 h-64 bg-blue-500/10 rounded-full blur-3xl pointer-events-none"></div>
+           
+            <div className="relative z-10 space-y-2">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/20 text-blue-200 text-xs font-bold border border-blue-400/20">
+                <FileText className="w-3.5 h-3.5" /> الأنشطة والمهام المدرسية
+              </div>
+              <h1 className="text-3xl font-black">إدارة الواجبات وتصحيحها</h1>
+              <p className="text-blue-100/80 text-sm">أنشئ واجبات جديدة لطلابك، استعرض تسليماتهم، وضع علامات التصحيح والملاحظات بكل سهولة.</p>
+            </div>
+
+            <div className="relative z-10">
+              <button
+                onClick={() => setIsModalOpen(true)}
+                className="bg-white text-blue-950 hover:bg-blue-50 font-black px-6 py-3.5 rounded-2xl text-xs flex items-center gap-2 shadow-lg transition-all cursor-pointer"
+              >
+                <PlusCircle className="w-4 h-4 text-blue-600" /> إضافة واجب جديد
+              </button>
+            </div>
+          </div>
+
+          {/* قائمة الواجبات الحالية (اختيار الواجب لعرض تسليماته) */}
+          <div className="space-y-4">
+            <h3 className="text-base font-black text-gray-900 flex items-center gap-2">
+              <BookOpen className="w-5 h-5 text-blue-600" /> اختر واجب لاستعراض وتصحيح حلول الطلاب:
+            </h3>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {assignments.map((assignment) => {
+                const isSelected = selectedAssignment.id === assignment.id;
+                return (
+                  <div
+                    key={assignment.id}
+                    onClick={() => setSelectedAssignment(assignment)}
+                    className={`p-5 rounded-3xl border transition-all cursor-pointer space-y-3 ${
+                      isSelected
+                        ? 'bg-blue-600 text-white shadow-lg shadow-blue-600/20 border-blue-600'
+                        : 'bg-white text-gray-900 hover:border-blue-300 border-gray-100 shadow-sm'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className={`text-[10px] px-3 py-1 rounded-xl font-bold ${
+                        isSelected ? 'bg-white/20 text-white' : 'bg-blue-50 text-blue-700'
+                      }`}>
+                        {assignment.subject} - {assignment.className}
+                      </span>
+                      <span className={`text-xs font-semibold ${isSelected ? 'text-blue-100' : 'text-gray-400'}`}>
+                        من {assignment.totalMarks} درجة
+                      </span>
+                    </div>
+
+                    <h4 className="font-black text-base">{assignment.title}</h4>
+
+                    <div className={`pt-3 border-t flex items-center justify-between text-xs font-semibold ${
+                      isSelected ? 'border-white/20 text-blue-100' : 'border-gray-100 text-gray-500'
+                    }`}>
+                      <span>آخر موعد: {assignment.dueDate}</span>
+                      <span className="font-bold">انقر للتصحيح ←</span>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* جدول تسليمات وتصحيح الواجب المحدد */}
+          <div className="bg-white p-6 rounded-3xl shadow-sm border border-gray-100 space-y-6">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <h3 className="text-lg font-black text-gray-900">
+                  تصحيح حلول الواجب: <span className="text-blue-600">{selectedAssignment.title}</span>
+                </h3>
+                <p className="text-xs text-gray-500 font-medium mt-0.5">
+                  المادة: {selectedAssignment.subject} • الصف: {selectedAssignment.className} • العلامة العظمى: {selectedAssignment.totalMarks}
+                </p>
+              </div>
+
+              <span className="text-xs font-bold bg-indigo-50 text-indigo-700 px-3 py-1.5 rounded-xl w-fit">
+                إجمالي الطلاب: {currentSubmissions.length}
+              </span>
+            </div>
+
+            <div className="overflow-x-auto">
+              <table className="w-full text-right">
+                <thead>
+                  <tr className="border-b border-gray-100 text-gray-400 text-xs font-black">
+                    <th className="pb-4 pr-4">#</th>
+                    <th className="pb-4">اسم الطالب</th>
+                    <th className="pb-4">حالة التسليم</th>
+                    <th className="pb-4 text-center">العلامة الممنوحة (من {selectedAssignment.totalMarks})</th>
+                    <th className="pb-4">ملاحظات المعلم / التغذية الراجعة</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-gray-100 text-sm font-bold text-gray-700">
+                  {currentSubmissions.map((sub, index) => (
+                    <tr key={sub.studentId} className="hover:bg-gray-50/60 transition-colors">
+                      <td className="py-4 pr-4 text-xs text-gray-400 font-semibold">{index + 1}</td>
+                      <td className="py-4">
+                        <div className="flex items-center gap-3">
+                          <div className="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center font-black text-xs">
+                            {sub.studentName.charAt(0)}
+                          </div>
+                          <div>
+                            <span className="text-gray-900 text-xs sm:text-sm block">{sub.studentName}</span>
+                            <span className="text-[10px] text-gray-400 font-normal">تاريخ التسليم: {sub.submittedDate}</span>
+                          </div>
+                        </div>
+                      </td>
+                      <td className="py-4">
+                        <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-bold ${
+                          sub.status === 'تم التسليم' ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'
+                        }`}>
+                          {sub.status === 'تم التسليم' ? <CheckCircle className="w-3.5 h-3.5" /> : <Clock className="w-3.5 h-3.5" />}
+                          {sub.status}
+                        </span>
+                      </td>
+                      <td className="py-4 text-center">
+                        <input
+                          type="number"
+                          min="0"
+                          max={selectedAssignment.totalMarks}
+                          value={sub.grade}
+                          placeholder="وضع العلامة"
+                          onChange={(e) => handleGradeChange(sub.studentId, 'grade', e.target.value)}
+                          className="w-24 bg-gray-50 border border-gray-200 text-center rounded-xl py-2 text-xs font-black text-gray-800 focus:outline-none focus:border-blue-600 transition-all"
+                        />
+                      </td>
+                      <td className="py-4">
+                        <input
+                          type="text"
+                          value={sub.feedback}
+                          placeholder="أضف ملاحظة أو تصحيح للطالب..."
+                          onChange={(e) => handleGradeChange(sub.studentId, 'feedback', e.target.value)}
+                          className="w-full bg-gray-50 border border-gray-200 px-4 py-2 rounded-xl text-xs font-bold text-gray-800 focus:outline-none focus:border-blue-600 transition-all"
+                        />
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            {/* شريط الحفظ */}
+            <div className="pt-6 border-t border-gray-100 flex flex-col sm:flex-row items-center justify-between gap-4">
+              {successMsg ? (
+                <div className="flex items-center gap-2 text-emerald-600 bg-emerald-50 px-4 py-2 rounded-2xl text-xs font-bold border border-emerald-200 animate-bounce">
+                  <CheckCircle2 className="w-4 h-4" /> تم حفظ التصحيح والدرجات بنجاح وإرسالها للطلاب!
+                </div>
+              ) : (
+                <span className="text-xs text-gray-400 font-medium">يمكنك تعديل العلامات وإضافة الملاحظات في أي وقت.</span>
+              )}
+
+              <button
+                onClick={handleSaveAll}
+                className="w-full sm:w-auto bg-blue-600 hover:bg-blue-700 text-white font-bold px-8 py-3 rounded-2xl text-xs flex items-center justify-center gap-2 shadow-lg shadow-blue-600/25 transition-all cursor-pointer"
+              >
+                <Save className="w-4 h-4" /> حفظ واعتماد التصحيح
+              </button>
+            </div>
+
+          </div>
+
+        </main>
+      </div>
+
+      {/* نافذة منبثقة لإضافة واجب جديد (Modal) */}
+      {isModalOpen && (
+        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 space-y-6 shadow-2xl border border-gray-100 animate-in fade-in zoom-in duration-200">
+            <div className="flex items-center justify-between border-b border-gray-100 pb-4">
+              <h3 className="text-lg font-black text-gray-900 flex items-center gap-2">
+                <PlusCircle className="w-5 h-5 text-blue-600" /> إضافة واجب دراسي جديد
+              </h3>
+              <button
+                onClick={() => setIsModalOpen(false)}
+                className="w-8 h-8 rounded-xl bg-gray-50 text-gray-400 hover:text-gray-700 flex items-center justify-center transition-colors"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <form onSubmit={handleAddAssignment} className="space-y-4">
+              <div className="space-y-1.5">
+                <label className="text-xs font-bold text-gray-700">عنوان الواجب / الوظيفية</label>
+                <input
+                  type="text"
+                  required
+                  placeholder="مثال: وظيفية الفصل الثاني - الجبر"
+                  value={newAssignment.title}
+                  onChange={(e) => setNewAssignment({...newAssignment, title: e.target.value})}
+                  className="w-full bg-gray-50 border border-gray-200 rounded-2xl px-4 py-3 text-xs font-bold text-gray-800 focus:outline-none focus:border-blue-600"
+                />
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="space-y-1.5">
+                  <label className="text-xs font-bold text-gray-700">الصف الدراسي</label>
+                  <select
+                    value={newAssignment.className}
+                    onChange={(e) => setNewAssignment({...newAssignment, className: e.target.value})}
+                    className="w-full bg-gray-50 border border-gray-200 rounded-2xl px-4 py-3 text-xs font-bold text-gray-800 focus:outline-none focus:border-blue-600"
+                  >
+                    <option value="الصف الثامن (أ)">الصف الثامن (أ)</option>
+                    <option value="الصف الثامن (ب)">الصف الثامن (ب)</option>
+                    <option value="الصف التاسع (أ)">الصف التاسع (أ)</option>
+                    <option value="الصف التاسع (ب)">الصف التاسع (ب)</option>
+                  </select>
+                </div>
+
+                <div className="space-y-1.5">
+                  <label className="text-xs font-bold text-gray-700">المادة التعليمية</label>
+                  <select
+                    value={newAssignment.subject}
+                    onChange={(e) => setNewAssignment({...newAssignment, subject: e.target.value})}
+                    className="w-full bg-gray-50 border border-gray-200 rounded-2xl px-4 py-3 text-xs font-bold text-gray-800 focus:outline-none focus:border-blue-600"
+                  >
+                    <option value="رياضيات">رياضيات</option>
+                    <option value="جبر وتفاضل">جبر وتفاضل</option>
+                    <option value="هندسة فراغية">هندسة فراغية</option>
+                  </select>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="space-y-1.5">
+                  <label className="text-xs font-bold text-gray-700">آخر موعد للتسليم</label>
+                  <input
+                    type="date"
+                    required
+                    value={newAssignment.dueDate}
+                    onChange={(e) => setNewAssignment({...newAssignment, dueDate: e.target.value})}
+                    className="w-full bg-gray-50 border border-gray-200 rounded-2xl px-4 py-2.5 text-xs font-bold text-gray-800 focus:outline-none focus:border-blue-600"
+                  />
+                </div>
+
+                <div className="space-y-1.5">
+                  <label className="text-xs font-bold text-gray-700">العلامة العظمى</label>
+                  <input
+                    type="number"
+                    min="5"
+                    max="100"
+                    required
+                    value={newAssignment.totalMarks}
+                    onChange={(e) => setNewAssignment({...newAssignment, totalMarks: Number(e.target.value)})}
+                    className="w-full bg-gray-50 border border-gray-200 rounded-2xl px-4 py-2.5 text-xs font-bold text-gray-800 focus:outline-none focus:border-blue-600"
+                  />
+                </div>
+              </div>
+
+              <div className="pt-4 flex items-center justify-end gap-3">
+                <button
+                  type="button"
+                  onClick={() => setIsModalOpen(false)}
+                  className="px-6 py-3 rounded-2xl text-xs font-bold bg-gray-100 text-gray-600 hover:bg-gray-200 transition-colors"
+                >
+                  إلغاء
+                </button>
+                <button
+                  type="submit"
+                  className="px-8 py-3 rounded-2xl text-xs font-bold bg-blue-600 text-white hover:bg-blue-700 shadow-lg shadow-blue-600/20 transition-all cursor-pointer"
+                >
+                  نشر الواجب للطلاب
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+    </div>
+  );
+}
