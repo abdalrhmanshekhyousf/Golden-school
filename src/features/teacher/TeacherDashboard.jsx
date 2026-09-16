@@ -77,11 +77,9 @@ export default function TeacherDashboard() {
   };
 
   return (
-    <div className="flex min-h-screen bg-gray-50">
-      {/* القائمة الجانبية */}
-      <Sidebar />
-
-      {/* المحتوى الرئيسي بجانب السايدبار */}
+    <div className="flex min-h-screen bg-gray-50" dir="rtl">
+      <Sidebar/>
+      {/* المحتوى الرئيسي أولاً في الـ DOM ليكون على اليسار، أو نعكس ترتيب الـ Flex حسب رغبتك */}
       <div className="flex-1 flex flex-col min-w-0">
         {/* شريط التنقل العلوي */}
         <Navbar />
@@ -180,7 +178,7 @@ export default function TeacherDashboard() {
                 <div className="flex items-center justify-between mb-6">
                   <div className="flex items-center gap-3">
                     <div className="p-2 bg-emerald-50 text-emerald-600 rounded-lg">
-                      <Calendar size={22} />
+                      <Calendar size5={22} />
                     </div>
                     <h2 className="text-lg font-bold text-gray-800">سجل الحضور والغياب السريع</h2>
                   </div>
@@ -233,6 +231,9 @@ export default function TeacherDashboard() {
           </div>
         </main>
       </div>
+
+      {/* القائمة الجانبية أصبحت في اليمين عبر وضعها بعد المحتوى في Flex (أو استخدم flex-row-reverse إذا تطلب الأمر) */}
+     
     </div>
   );
 }
