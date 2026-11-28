@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import Sidebar from '../../components/Sidbar';
 import Navbar from '../../components/Navbar';
+import { t, dir } from '../../i18n';
 
 export default function StudentAssignments() {
   const {
@@ -20,7 +21,7 @@ export default function StudentAssignments() {
   } = useStudentAssignments();
 
   return (
-    <div className="min-h-screen bg-gray-50 flex font-sans" dir="rtl">
+    <div className="min-h-screen bg-gray-50 flex font-sans" dir={dir()}>
       <Sidebar />
 
       <div className="flex-1 flex flex-col min-w-0">
@@ -29,24 +30,24 @@ export default function StudentAssignments() {
         <main className="p-6 lg:p-8 space-y-8 max-w-7xl mx-auto w-full">
          
           <div className="bg-gradient-to-r from-indigo-950 via-blue-900 to-indigo-900 p-8 rounded-3xl text-white shadow-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-6 relative overflow-hidden">
-            <div className="absolute -left-12 -bottom-12 w-64 h-64 bg-blue-500/10 rounded-full blur-3xl pointer-events-none"></div>
+            <div className="absolute -end-12 -bottom-12 w-64 h-64 bg-blue-500/10 rounded-full blur-3xl pointer-events-none"></div>
            
             <div className="relative z-10 space-y-2">
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/20 text-blue-200 text-xs font-bold border border-blue-400/20">
-                <Sparkles className="w-3.5 h-3.5 text-amber-300" /> المهام والواجبات المدرسية
+                <Sparkles className="w-3.5 h-3.5 text-amber-300" /> {t('المهام والواجبات المدرسية')}
               </div>
-              <h1 className="text-3xl font-black">واجباتي الدراسية</h1>
-              <p className="text-blue-100/80 text-sm">تابع مهامك، سلم حلولك، واطلع على درجات التصحيح والملاحظات فور اعتمادها من المعلم.</p>
+              <h1 className="text-3xl font-black">{t('واجباتي الدراسية')}</h1>
+              <p className="text-blue-100/80 text-sm">{t('تابع مهامك، سلم حلولك، واطلع على درجات التصحيح والملاحظات فور اعتمادها من المعلم.')}</p>
             </div>
 
             <div className="flex items-center gap-4 relative z-10">
               <div className="bg-white/10 backdrop-blur-md px-5 py-3 rounded-2xl border border-white/10 text-center">
-                <span className="block text-2xl font-black text-amber-300">{pendingCount}</span>
-                <span className="text-[10px] text-blue-200 font-bold">واجبات معلقة</span>
+                <span className="block text-2xl font-black text-amber-300">{t(pendingCount)}</span>
+                <span className="text-[10px] text-blue-200 font-bold">{t('واجبات معلقة')}</span>
               </div>
               <div className="bg-white/10 backdrop-blur-md px-5 py-3 rounded-2xl border border-white/10 text-center">
-                <span className="block text-2xl font-black text-emerald-300">{completedCount}</span>
-                <span className="text-[10px] text-blue-200 font-bold">تم تسليمها</span>
+                <span className="block text-2xl font-black text-emerald-300">{t(completedCount)}</span>
+                <span className="text-[10px] text-blue-200 font-bold">{t('تم تسليمها')}</span>
               </div>
             </div>
           </div>
@@ -54,8 +55,8 @@ export default function StudentAssignments() {
           <div className="bg-white p-6 lg:p-8 rounded-3xl shadow-sm border border-gray-100 space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-gray-100 pb-6">
               <div>
-                <h3 className="text-lg font-black text-gray-900">سجل الواجبات والمهام</h3>
-                <p className="text-xs text-gray-500 font-medium mt-0.5">تتحدث الدرجات تلقائياً بمجرد تصحيح المعلم للحل.</p>
+                <h3 className="text-lg font-black text-gray-900">{t('سجل الواجبات والمهام')}</h3>
+                <p className="text-xs text-gray-500 font-medium mt-0.5">{t('تتحدث الدرجات تلقائياً بمجرد تصحيح المعلم للحل.')}</p>
               </div>
 
               <div className="flex items-center bg-gray-100 p-1 rounded-2xl gap-1">
@@ -65,7 +66,7 @@ export default function StudentAssignments() {
                     activeTab === 'pending' ? 'bg-white text-blue-600 shadow-sm' : 'text-gray-500 hover:text-gray-900'
                   }`}
                 >
-                  الواجبات المطلوبة ({pendingCount})
+                  {t('الواجبات المطلوبة (')}{t(pendingCount)})
                 </button>
                 <button
                   onClick={() => setActiveTab('completed')}
@@ -73,7 +74,7 @@ export default function StudentAssignments() {
                     activeTab === 'completed' ? 'bg-white text-blue-600 shadow-sm' : 'text-gray-500 hover:text-gray-900'
                   }`}
                 >
-                  الواجبات المسلمة والمصححة ({completedCount})
+                  {t('الواجبات المسلمة والمصححة (')}{t(completedCount)})
                 </button>
               </div>
             </div>
@@ -84,7 +85,7 @@ export default function StudentAssignments() {
                   <div className="w-12 h-12 bg-gray-50 text-gray-300 rounded-full flex items-center justify-center mx-auto">
                     <FileText className="w-6 h-6" />
                   </div>
-                  <p className="text-xs font-bold text-gray-400">لا توجد واجبات في هذا القسم حالياً.</p>
+                  <p className="text-xs font-bold text-gray-400">{t('لا توجد واجبات في هذا القسم حالياً.')}</p>
                 </div>
               ) : (
                 filteredAssignments.map((item) => (
@@ -92,15 +93,15 @@ export default function StudentAssignments() {
                     <div className="space-y-2">
                       <div className="flex items-center justify-between">
                         <span className="text-[10px] bg-blue-50 text-blue-700 px-3 py-1 rounded-xl font-bold">
-                          {item.subject}
+                          {t(item.subject)}
                         </span>
                         <span className="text-xs font-bold text-gray-400">
-                          العلامة الكلية: {item.totalMarks} درجة
+                          {t('العلامة الكلية:')} {t(item.totalMarks)} {t('درجة')}
                         </span>
                       </div>
 
-                      <h4 className="text-base font-black text-gray-900">{item.title}</h4>
-                      <p className="text-xs text-gray-500 font-medium">آخر موعد للتسليم: <span className="font-bold text-rose-600">{item.dueDate}</span></p>
+                      <h4 className="text-base font-black text-gray-900">{t(item.title)}</h4>
+                      <p className="text-xs text-gray-500 font-medium">{t('آخر موعد للتسليم:')} <span className="font-bold text-rose-600">{t(item.dueDate)}</span></p>
                     </div>
 
                     <div className="pt-3 border-t border-gray-200/60 flex items-center justify-between">
@@ -109,7 +110,7 @@ export default function StudentAssignments() {
                         item.status.includes('بانتظار التصحيح') ? 'bg-blue-50 text-blue-700' : 'bg-emerald-50 text-emerald-700'
                       }`}>
                         {item.status === 'مطلوب التسليم' ? <Clock className="w-3.5 h-3.5" /> : <CheckCircle className="w-3.5 h-3.5" />}
-                        {item.status}
+                        {t(item.status)}
                       </span>
 
                       {item.status === 'مطلوب التسليم' ? (
@@ -117,15 +118,15 @@ export default function StudentAssignments() {
                           onClick={() => handleOpenSubmitModal(item)}
                           className="bg-blue-600 hover:bg-blue-700 text-white font-bold px-4 py-2 rounded-xl text-xs transition-all shadow-md shadow-blue-600/20 cursor-pointer"
                         >
-                          تسليم الحل ←
+                          {t('تسليم الحل ←')}
                         </button>
                       ) : (
                         <div className="text-xs font-black text-gray-900 bg-white px-3 py-1.5 rounded-xl border border-gray-100 shadow-sm flex items-center gap-1.5">
                           <Award className="w-3.5 h-3.5 text-amber-500" />
                           {item.grade !== '' && item.grade !== undefined && item.grade !== null ? (
-                            <span className="text-emerald-600">الدرجة: {item.grade} / {item.totalMarks}</span>
+                            <span className="text-emerald-600">{t('الدرجة:')} {t(item.grade)} / {t(item.totalMarks)}</span>
                           ) : (
-                            <span className="text-blue-600">بانتظار رصد المعلم</span>
+                            <span className="text-blue-600">{t('بانتظار رصد المعلم')}</span>
                           )}
                         </div>
                       )}
@@ -133,8 +134,8 @@ export default function StudentAssignments() {
 
                     {item.feedback && (
                       <div className="bg-indigo-50/70 p-3.5 rounded-2xl text-xs text-indigo-900 font-medium border border-indigo-100 space-y-1">
-                        <span className="font-bold block text-indigo-950">ملاحظة وتصحيح المعلم:</span>
-                        <p>{item.feedback}</p>
+                        <span className="font-bold block text-indigo-950">{t('ملاحظة وتصحيح المعلم:')}</span>
+                        <p>{t(item.feedback)}</p>
                       </div>
                     )}
                   </div>
@@ -151,7 +152,7 @@ export default function StudentAssignments() {
         <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
           <div className="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 space-y-6 shadow-2xl border border-gray-100">
             <div className="flex items-center justify-between border-b border-gray-100 pb-4">
-              <h3 className="text-base font-black text-gray-900">تسليم حل الواجب</h3>
+              <h3 className="text-base font-black text-gray-900">{t('تسليم حل الواجب')}</h3>
               <button
                 onClick={() => setSelectedAssignment(null)}
                 className="w-8 h-8 rounded-xl bg-gray-50 text-gray-400 hover:text-gray-700 flex items-center justify-center transition-colors"
@@ -165,22 +166,22 @@ export default function StudentAssignments() {
                 <div className="w-14 h-14 bg-emerald-50 text-emerald-600 rounded-full flex items-center justify-center mx-auto animate-bounce">
                   <CheckCircle2 className="w-8 h-8" />
                 </div>
-                <h4 className="text-base font-black text-gray-900">تم إرسال الحل بنجاح!</h4>
-                <p className="text-xs text-gray-500">تم إدراج الواجب في قائمة المسلمات بانتظار رصد الدرجة من المعلم.</p>
+                <h4 className="text-base font-black text-gray-900">{t('تم إرسال الحل بنجاح!')}</h4>
+                <p className="text-xs text-gray-500">{t('تم إدراج الواجب في قائمة المسلمات بانتظار رصد الدرجة من المعلم.')}</p>
               </div>
             ) : (
               <form onSubmit={handleSubmitAssignment} className="space-y-4">
                 <div className="space-y-1">
-                  <span className="text-xs text-blue-600 font-bold">{selectedAssignment.subject}</span>
-                  <h4 className="text-sm font-black text-gray-900">{selectedAssignment.title}</h4>
+                  <span className="text-xs text-blue-600 font-bold">{t(selectedAssignment.subject)}</span>
+                  <h4 className="text-sm font-black text-gray-900">{t(selectedAssignment.title)}</h4>
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="text-xs font-bold text-gray-700">اكتب إجابتك أو الصق رابط المشروع (GitHub / Vercel):</label>
+                  <label className="text-xs font-bold text-gray-700">{t('اكتب إجابتك أو الصق رابط المشروع (GitHub / Vercel):')}</label>
                   <textarea
                     rows="4"
                     required
-                    placeholder="ضع تفاصيل الحل هنا..."
+                    placeholder={t('ضع تفاصيل الحل هنا...')}
                     value={studentAnswerText}
                     onChange={(e) => setStudentAnswerText(e.target.value)}
                     className="w-full bg-gray-50 border border-gray-200 rounded-2xl p-4 text-xs font-bold text-gray-800 focus:outline-none focus:border-blue-600"
@@ -193,13 +194,13 @@ export default function StudentAssignments() {
                     onClick={() => setSelectedAssignment(null)}
                     className="px-5 py-2.5 rounded-2xl text-xs font-bold bg-gray-100 text-gray-600 hover:bg-gray-200 transition-colors"
                   >
-                    إلغاء
+                    {t('إلغاء')}
                   </button>
                   <button
                     type="submit"
                     className="px-6 py-2.5 rounded-2xl text-xs font-bold bg-blue-600 text-white hover:bg-blue-700 shadow-lg shadow-blue-600/20 transition-all cursor-pointer"
                   >
-                    تأكيد وإرسال للمعلم
+                    {t('تأكيد وإرسال للمعلم')}
                   </button>
                 </div>
               </form>

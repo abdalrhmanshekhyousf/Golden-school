@@ -12,6 +12,7 @@ import {
   LogOut,
   Award
 } from 'lucide-react';
+import { t, dir } from '../i18n';
 
 export default function Sidebar() {
   const location = useLocation();
@@ -64,7 +65,7 @@ export default function Sidebar() {
   };
 
   return (
-    <aside className="w-64 bg-gray-950 text-white min-h-screen p-6 flex flex-col justify-between hidden lg:flex border-l border-gray-900" dir="rtl">
+    <aside className="w-64 bg-gray-950 text-white min-h-screen p-6 flex flex-col justify-between hidden lg:flex border-e border-gray-900" dir={dir()}>
       <div className="space-y-8">
        
         {/* الشعار واسم المنصة */}
@@ -75,7 +76,7 @@ export default function Sidebar() {
               {school?.name || 'Golden School'}
             </span>
             <span className="text-[10px] text-gray-400 font-semibold block">
-              {getRoleTitle()}
+              {t(getRoleTitle())}
             </span>
           </div>
         </div>
@@ -96,7 +97,7 @@ export default function Sidebar() {
                 }`}
               >
                 <Icon className="w-4 h-4" />
-                <span>{item.name}</span>
+                <span>{t(item.name)}</span>
               </Link>
             );
           })}
@@ -111,7 +112,7 @@ export default function Sidebar() {
           className="w-full cursor-pointer flex items-center gap-3 px-4 py-3.5 rounded-2xl text-xs font-bold text-red-400 hover:bg-red-500/10 transition-all"
         >
           <LogOut className="w-4 h-4" />
-          <span>تسجيل الخروج</span>
+          <span>{t('تسجيل الخروج')}</span>
         </button>
       </div>
     </aside>

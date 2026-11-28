@@ -5,7 +5,9 @@ import { timeAgo, byNewest } from '../services/schoolData';
 import { isForUser, loadNotifState, saveNotifState } from '../services/notifications';
 import { ROLE_LABELS } from '../services/users';
 import { useNavigate } from 'react-router-dom';
-import { Bell, Search, Megaphone, Globe, FileText, LayoutDashboard } from 'lucide-react';
+import { Bell, Search, Megaphone, FileText, LayoutDashboard } from 'lucide-react';
+import { t } from '../i18n';
+import PrefsToggles from './PrefsToggles';
 
 // صفحات كل دور مع كلمات مفتاحية للبحث السريع
 const SEARCH_PAGES = {
@@ -53,22 +55,6 @@ export default function Navbar() {
   const [showDropdown, setShowDropdown] = useState(false);
   const dropdownRef = useRef(null);
 
-  // حالة اللغة الحالية (افتراضياً العربية)
-  const [currentLang, setCurrentLang] = useState(() => {
-    return localStorage.getItem('school_lang') || 'ar';
-  });
-
-  // تحديث اتجاه الصفحة واللغة عند تغيرها
-  useEffect(() => {
-    localStorage.setItem('school_lang', currentLang);
-    document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
-    document.documentElement.lang = currentLang;
-  }, [currentLang]);
-
-  // دالة تبديل اللغة
-  const toggleLanguage = () => {
-    setCurrentLang(prev => (prev === 'ar' ? 'en' : 'ar'));
-  };
 
 
   // إغلاق القائمة عند النقر خارجها
@@ -87,7 +73,7 @@ export default function Navbar() {
     const q = searchQuery.trim().toLowerCase();
     if (!q) return [];
     const pages = (SEARCH_PAGES[user?.role] || [])
-      .filter((p) => `${p.name} ${p.keys}`.toLowerCase().includes(q))
+      .filter((p) => `${p.name} ${t(p.name)} ${p.keys}`.toLowerCase().includes(q))
       .map((p) => ({ id: p.path, type: 'page', title: p.name, path: p.path }));
     const notifs = notifications
       .filter((n) => `${n.title} ${n.message}`.toLowerCase().includes(q))
@@ -134,7 +120,7 @@ export default function Navbar() {
               if (e.key === 'Enter' && searchResults[0]) openResult(searchResults[0]);
               if (e.key === 'Escape') setShowSearch(false);
             }}
-            placeholder={currentLang === 'ar' ? "ابحث عن صفحة، واجب، أو إعلان..." : "Search pages, assignments..."}
+            placeholder={t('ابحث عن صفحة، واجب، أو إعلان...')}
             className="bg-transparent border-none text-xs font-bold text-gray-800 focus:outline-none w-full"
           />
         </div>
@@ -142,19 +128,19 @@ export default function Navbar() {
         {showSearch && searchQuery.trim() && (
           <div className="absolute mt-2 w-full bg-white rounded-2xl shadow-2xl border border-gray-100 p-2 z-50 max-h-80 overflow-y-auto">
             {searchResults.length === 0 ? (
-              <div className="py-6 text-center text-xs text-gray-400 font-bold">لا توجد نتائج</div>
+              <div className="py-6 text-center text-xs text-gray-400 font-bold">{t('لا توجد نتائج')}</div>
             ) : searchResults.map((r) => (
               <button
                 key={r.type + r.id}
                 onClick={() => openResult(r)}
-                className="w-full text-right flex items-start gap-3 p-2.5 rounded-xl hover:bg-gray-50 transition-colors cursor-pointer"
+                className="w-full text-start flex items-start gap-3 p-2.5 rounded-xl hover:bg-gray-50 transition-colors cursor-pointer"
               >
                 {r.type === 'page'
                   ? <LayoutDashboard className="w-4 h-4 text-blue-600 mt-0.5 shrink-0" />
                   : <FileText className="w-4 h-4 text-amber-500 mt-0.5 shrink-0" />}
                 <div className="min-w-0">
-                  <div className="text-xs font-black text-gray-900 truncate">{r.title}</div>
-                  {r.sub && <div className="text-[11px] text-gray-500 truncate">{r.sub}</div>}
+                  <div className="text-xs font-black text-gray-900 truncate">{t(r.title)}</div>
+                  {r.sub && <div className="text-[11px] text-gray-500 truncate">{t(r.sub)}</div>}
                 </div>
               </button>
             ))}
@@ -165,15 +151,7 @@ export default function Navbar() {
       {/* أزرار الإشعارات، تبديل اللغة، وحساب المستخدم */}
       <div className="flex items-center gap-4 relative" ref={dropdownRef}>
         
-        {/* زر تبديل اللغة */}
-        <button 
-          onClick={toggleLanguage}
-          className="h-11 px-3.5 rounded-2xl bg-gray-50 hover:bg-gray-100 border border-gray-200/60 flex items-center gap-2 text-gray-700 transition-all cursor-pointer font-bold text-xs"
-          title="تبديل اللغة / Change Language"
-        >
-          <Globe className="w-4 h-4 text-blue-600" />
-          <span>{currentLang === 'ar' ? 'English' : 'العربية'}</span>
-        </button>
+        <PrefsToggles />
 
         {/* زر الإشعارات */}
         <div className="relative">
@@ -183,19 +161,19 @@ export default function Navbar() {
           >
             <Bell className="w-5 h-5 text-gray-600" />
             {unreadCount > 0 && (
-              <span className="absolute -top-1 -right-1 w-5 h-5 bg-rose-500 text-white text-[10px] font-black rounded-full flex items-center justify-center shadow-md animate-pulse">
-                {unreadCount}
+              <span className="absolute -top-1 -start-1 w-5 h-5 bg-rose-500 text-white text-[10px] font-black rounded-full flex items-center justify-center shadow-md animate-pulse">
+                {t(unreadCount)}
               </span>
             )}
           </button>
 
           {/* القائمة المنسدلة للإشعارات */}
           {showDropdown && (
-            <div className={`absolute ${currentLang === 'ar' ? 'left-0' : 'right-0'} mt-3 w-80 sm:w-96 bg-white rounded-3xl shadow-2xl border border-gray-100 p-4 z-50 space-y-4 animate-in fade-in slide-in-from-top-2 duration-200 text-right`}>
+            <div className={`absolute end-0 mt-3 w-80 sm:w-96 bg-white rounded-3xl shadow-2xl border border-gray-100 p-4 z-50 space-y-4 animate-in fade-in slide-in-from-top-2 duration-200 text-start`}>
               <div className="flex items-center justify-between border-b border-gray-100 pb-3">
                 <div className="flex items-center gap-2">
                   <Megaphone className="w-4 h-4 text-blue-600" />
-                  <h4 className="text-sm font-black text-gray-900">{currentLang === 'ar' ? 'الإشعارات والتنبيهات' : 'Notifications'}</h4>
+                  <h4 className="text-sm font-black text-gray-900">{t('الإشعارات والتنبيهات')}</h4>
                 </div>
                 <div className="flex items-center gap-2">
                   {unreadCount > 0 && (
@@ -203,22 +181,22 @@ export default function Navbar() {
                       onClick={handleMarkAllAsRead}
                       className="text-[10px] font-bold text-blue-600 hover:underline cursor-pointer"
                     >
-                      {currentLang === 'ar' ? 'تحديد الكل مقروء' : 'Mark all as read'}
+                      {t('تحديد الكل مقروء')}
                     </button>
                   )}
                   <button 
                     onClick={handleClearNotifications}
                     className="text-[10px] font-bold text-rose-500 hover:underline cursor-pointer"
                   >
-                    {currentLang === 'ar' ? 'حذف الكل' : 'Clear all'}
+                    {t('حذف الكل')}
                   </button>
                 </div>
               </div>
 
-              <div className="max-h-80 overflow-y-auto space-y-2.5 pr-1">
+              <div className="max-h-80 overflow-y-auto space-y-2.5 ps-1">
                 {notifications.length === 0 ? (
                   <div className="py-8 text-center text-xs text-gray-400 font-bold">
-                    {currentLang === 'ar' ? 'لا توجد إشعارات جديدة حالياً.' : 'No new notifications.'}
+                    {t('لا توجد إشعارات جديدة حالياً.')}
                   </div>
                 ) : (
                   notifications.map((notif) => (
@@ -229,13 +207,13 @@ export default function Navbar() {
                       }`}
                     >
                       <div className="flex items-center justify-between">
-                        <span className="text-xs font-black text-gray-900">{notif.title}</span>
-                        <span className="text-[10px] text-gray-400 font-semibold">{notif.time}</span>
+                        <span className="text-xs font-black text-gray-900">{t(notif.title)}</span>
+                        <span className="text-[10px] text-gray-400 font-semibold">{t(notif.time)}</span>
                       </div>
-                      <p className="text-xs text-gray-600 font-medium">{notif.message}</p>
+                      <p className="text-xs text-gray-600 font-medium">{t(notif.message)}</p>
                       <div className="flex items-center justify-between pt-1">
                         <span className="text-[10px] bg-white px-2 py-0.5 rounded-lg text-blue-700 font-bold border border-gray-100">
-                          {notif.sender}
+                          {t(notif.sender)}
                         </span>
                         {!notif.read && (
                           <span className="w-2 h-2 rounded-full bg-blue-600"></span>
@@ -254,9 +232,9 @@ export default function Navbar() {
           <div className="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center font-black text-xs shadow-sm">
             {(user?.name || '?').replace(/^(أ|د)\.\s*/, '').charAt(0)}
           </div>
-          <div className="hidden sm:block text-right">
-            <span className="block text-xs font-black text-gray-900">{user?.name}</span>
-            <span className="text-[10px] text-gray-500 font-bold">{ROLE_LABELS[user?.role]}{user?.class ? ` - ${user.class}` : user?.subject ? ` - ${user.subject}` : ''}</span>
+          <div className="hidden sm:block text-start">
+            <span className="block text-xs font-black text-gray-900">{t(user?.name)}</span>
+            <span className="text-[10px] text-gray-500 font-bold">{t(ROLE_LABELS[user?.role])}{user?.class ? ` - ${t(user.class)}` : user?.subject ? ` - ${t(user.subject)}` : ''}</span>
           </div>
         </div>
 

@@ -1,11 +1,12 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import AnimatedLogo from './AnimatedLogo';
+import { t, dir } from '../i18n';
 
 // شاشة التحميل عند فتح التطبيق أو التحقق من الحساب
 export default function SplashScreen({ text = 'جاري التحميل...' }) {
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center gap-6 bg-gradient-to-br from-indigo-950 via-blue-950 to-indigo-900" dir="rtl">
+    <div className="min-h-screen flex flex-col items-center justify-center gap-6 bg-gradient-to-br from-indigo-950 via-blue-950 to-indigo-900" dir={dir()}>
       <motion.div
         initial={{ scale: 0.6, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
@@ -21,7 +22,7 @@ export default function SplashScreen({ text = 'جاري التحميل...' }) {
         className="text-center"
       >
         <h1 className="text-2xl font-black text-white tracking-wide">Golden School</h1>
-        <p className="text-blue-200/70 text-sm mt-1">{text}</p>
+        <p className="text-blue-200/70 text-sm mt-1">{t(text)}</p>
       </motion.div>
       <div className="flex gap-2">
         {[0, 1, 2].map((i) => (

@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useSchoolCollection } from './useSchoolCollection';
 import { setSchoolDoc, byNewest, submissionId } from '../services/schoolData';
+import { t } from '../i18n';
 
 /** واجبات صف الطالب + حالة تسليمه + تسليم الحل */
 export function useStudentAssignments() {
@@ -62,7 +63,7 @@ export function useStudentAssignments() {
         setActiveTab('completed');
       }, 2000);
     } catch (err) {
-      alert('تعذر تسليم الواجب: ' + err.message);
+      alert(t('تعذر تسليم الواجب: ') + err.message);
     }
   };
 

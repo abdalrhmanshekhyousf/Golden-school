@@ -1,0 +1,109 @@
+/* ملف مولّد تلقائياً: node scripts/gen-dark-css.cjs — لا تعدّله يدوياً */
+/* الوضع الداكن: يتفعّل بوجود class="dark" على <html> (زر القمر في الشريط العلوي) */
+/* متغيرات index.css (خارج أي layer حتى تتغلب عليها) */
+html.dark {
+  --color-background: #0b1120;
+  --color-surface: #131c2e;
+  --color-text: #e2e8f0;
+  --color-muted: #94a3b8;
+  --color-border: #273449;
+}
+html.dark ::placeholder { color: #64748b; }
+html.dark main .rounded-3xl.shadow-sm:hover { box-shadow: 0 12px 30px -12px rgb(0 0 0 / 0.6); }
+
+@layer utilities {
+.dark .shadow-sm, .dark .shadow-xs, .dark .shadow-md, .dark .shadow-lg, .dark .shadow-xl, .dark .shadow-2xl { --tw-shadow-color: rgb(0 0 0 / 0.45); }
+/* الرسوم البيانية */
+.dark .recharts-cartesian-grid line { stroke: #273449; }
+.dark .recharts-cartesian-axis-tick-value, .dark .recharts-cartesian-axis-tick text { fill: #94a3b8; }
+.dark .recharts-label-list text, .dark .recharts-label { fill: #e2e8f0; }
+.dark .bg-amber-100 { background-color: color-mix(in oklab, #f59e0b 22%, #131c2e); }
+.dark .bg-amber-200 { background-color: color-mix(in oklab, #f59e0b 32%, #131c2e); }
+.dark .bg-amber-50 { background-color: color-mix(in oklab, #f59e0b 14%, #131c2e); }
+.dark .bg-blue-100\/60 { background-color: color-mix(in oklab, color-mix(in oklab, #3b82f6 22%, #131c2e) 60%, transparent); }
+.dark .bg-blue-50 { background-color: color-mix(in oklab, #3b82f6 14%, #131c2e); }
+.dark .bg-blue-50\/50 { background-color: color-mix(in oklab, color-mix(in oklab, #3b82f6 14%, #131c2e) 50%, transparent); }
+.dark .bg-blue-50\/60 { background-color: color-mix(in oklab, color-mix(in oklab, #3b82f6 14%, #131c2e) 60%, transparent); }
+.dark .bg-emerald-100 { background-color: color-mix(in oklab, #10b981 22%, #131c2e); }
+.dark .bg-emerald-100\/70 { background-color: color-mix(in oklab, color-mix(in oklab, #10b981 22%, #131c2e) 70%, transparent); }
+.dark .bg-emerald-100\/80 { background-color: color-mix(in oklab, color-mix(in oklab, #10b981 22%, #131c2e) 80%, transparent); }
+.dark .bg-emerald-50 { background-color: color-mix(in oklab, #10b981 14%, #131c2e); }
+.dark .bg-gray-100 { background-color: #1e293b; }
+.dark .bg-gray-100\/80 { background-color: color-mix(in oklab, #1e293b 80%, transparent); }
+.dark .bg-gray-200\/70 { background-color: color-mix(in oklab, #334155 70%, transparent); }
+.dark .bg-gray-50 { background-color: #0b1120; }
+.dark .bg-gray-50\/30 { background-color: color-mix(in oklab, #0b1120 30%, transparent); }
+.dark .bg-gray-50\/40 { background-color: color-mix(in oklab, #0b1120 40%, transparent); }
+.dark .bg-gray-50\/60 { background-color: color-mix(in oklab, #0b1120 60%, transparent); }
+.dark .bg-gray-50\/70 { background-color: color-mix(in oklab, #0b1120 70%, transparent); }
+.dark .bg-indigo-50 { background-color: color-mix(in oklab, #6366f1 14%, #131c2e); }
+.dark .bg-indigo-50\/60 { background-color: color-mix(in oklab, color-mix(in oklab, #6366f1 14%, #131c2e) 60%, transparent); }
+.dark .bg-indigo-50\/70 { background-color: color-mix(in oklab, color-mix(in oklab, #6366f1 14%, #131c2e) 70%, transparent); }
+.dark .bg-purple-50 { background-color: color-mix(in oklab, #a855f7 14%, #131c2e); }
+.dark .bg-red-50 { background-color: color-mix(in oklab, #ef4444 14%, #131c2e); }
+.dark .bg-rose-50 { background-color: color-mix(in oklab, #f43f5e 14%, #131c2e); }
+.dark .bg-white { background-color: #131c2e; }
+.dark .bg-white\/10 { background-color: color-mix(in oklab, #131c2e 10%, transparent); }
+.dark .bg-white\/20 { background-color: color-mix(in oklab, #131c2e 20%, transparent); }
+.dark .border-amber-200 { border-color: color-mix(in oklab, #f59e0b 38%, #131c2e); }
+.dark .border-blue-100 { border-color: color-mix(in oklab, #3b82f6 28%, #131c2e); }
+.dark .border-blue-200 { border-color: color-mix(in oklab, #3b82f6 38%, #131c2e); }
+.dark .border-emerald-100 { border-color: color-mix(in oklab, #10b981 28%, #131c2e); }
+.dark .border-emerald-200 { border-color: color-mix(in oklab, #10b981 38%, #131c2e); }
+.dark .border-gray-100 { border-color: #273449; }
+.dark .border-gray-100\/80 { border-color: color-mix(in oklab, #273449 80%, transparent); }
+.dark .border-gray-200 { border-color: #334155; }
+.dark .border-gray-200\/60 { border-color: color-mix(in oklab, #334155 60%, transparent); }
+.dark .border-gray-200\/80 { border-color: color-mix(in oklab, #334155 80%, transparent); }
+.dark .border-gray-50 { border-color: #1e293b; }
+.dark .border-indigo-100 { border-color: color-mix(in oklab, #6366f1 28%, #131c2e); }
+.dark .border-red-100 { border-color: color-mix(in oklab, #ef4444 28%, #131c2e); }
+.dark .divide-gray-100 > :not(:last-child) { border-color: #273449; }
+.dark .focus\:bg-white:focus { background-color: #131c2e; }
+.dark .group:hover .group-hover\:text-blue-600 { color: #60a5fa; }
+.dark .hover\:bg-amber-100:hover { background-color: color-mix(in oklab, #f59e0b 22%, #131c2e); }
+.dark .hover\:bg-amber-50:hover { background-color: color-mix(in oklab, #f59e0b 14%, #131c2e); }
+.dark .hover\:bg-amber-50\/30:hover { background-color: color-mix(in oklab, color-mix(in oklab, #f59e0b 14%, #131c2e) 30%, transparent); }
+.dark .hover\:bg-blue-50:hover { background-color: color-mix(in oklab, #3b82f6 14%, #131c2e); }
+.dark .hover\:bg-blue-50\/60:hover { background-color: color-mix(in oklab, color-mix(in oklab, #3b82f6 14%, #131c2e) 60%, transparent); }
+.dark .hover\:bg-gray-100:hover { background-color: #1e293b; }
+.dark .hover\:bg-gray-200:hover { background-color: #334155; }
+.dark .hover\:bg-gray-50:hover { background-color: #0b1120; }
+.dark .hover\:bg-gray-50\/50:hover { background-color: color-mix(in oklab, #0b1120 50%, transparent); }
+.dark .hover\:bg-gray-50\/60:hover { background-color: color-mix(in oklab, #0b1120 60%, transparent); }
+.dark .hover\:bg-red-100:hover { background-color: color-mix(in oklab, #ef4444 22%, #131c2e); }
+.dark .hover\:bg-red-50:hover { background-color: color-mix(in oklab, #ef4444 14%, #131c2e); }
+.dark .hover\:bg-white\/25:hover { background-color: color-mix(in oklab, #131c2e 25%, transparent); }
+.dark .hover\:border-gray-200:hover { border-color: #334155; }
+.dark .hover\:text-amber-600:hover { color: #fbbf24; }
+.dark .hover\:text-amber-700:hover { color: #fcd34d; }
+.dark .hover\:text-blue-800:hover { color: #bfdbfe; }
+.dark .hover\:text-gray-600:hover { color: #a3b1c4; }
+.dark .hover\:text-gray-700:hover { color: #cbd5e1; }
+.dark .hover\:text-gray-900:hover { color: #f1f5f9; }
+.dark .hover\:text-red-600:hover { color: #f87171; }
+.dark .text-amber-600 { color: #fbbf24; }
+.dark .text-amber-700 { color: #fcd34d; }
+.dark .text-amber-800 { color: #fde68a; }
+.dark .text-blue-600 { color: #60a5fa; }
+.dark .text-blue-700 { color: #93c5fd; }
+.dark .text-blue-900 { color: #bfdbfe; }
+.dark .text-emerald-600 { color: #34d399; }
+.dark .text-emerald-700 { color: #6ee7b7; }
+.dark .text-emerald-800 { color: #a7f3d0; }
+.dark .text-gray-400 { color: #7c8aa0; }
+.dark .text-gray-500 { color: #94a3b8; }
+.dark .text-gray-600 { color: #a3b1c4; }
+.dark .text-gray-700 { color: #cbd5e1; }
+.dark .text-gray-800 { color: #e2e8f0; }
+.dark .text-gray-900 { color: #f1f5f9; }
+.dark .text-indigo-600 { color: #818cf8; }
+.dark .text-indigo-700 { color: #a5b4fc; }
+.dark .text-indigo-900 { color: #c7d2fe; }
+.dark .text-purple-600 { color: #c084fc; }
+.dark .text-purple-700 { color: #d8b4fe; }
+.dark .text-red-600 { color: #f87171; }
+.dark .text-red-700 { color: #fca5a5; }
+.dark .text-rose-600 { color: #fb7185; }
+.dark .text-rose-700 { color: #fda4af; }
+}

@@ -4,6 +4,7 @@ import ProtectedRoute from './components/ProtectedRoute';
 import InstallPrompt from './components/InstallPrompt';
 import SplashScreen from './components/SplashScreen';
 import Login from './features/auth/Login';
+import { t } from './i18n';
 
 // كل صفحة تُحمَّل عند الحاجة فقط (حجم تحميل أولي أصغر)
 const SuperAdmin = lazy(() => import('./features/superadmin/SuperAdmin'));
@@ -20,7 +21,7 @@ const StudentTimetable = lazy(() => import('./features/student/StudentTimeTable'
 const StudentAssignments = lazy(() => import('./features/student/StudentAssignments'));
 const StudentGrades = lazy(() => import('./features/student/StudentGrades'));
 
-const guard = (roles, element) => <ProtectedRoute roles={roles}>{element}</ProtectedRoute>;
+const guard = (roles, element) => <ProtectedRoute roles={roles}>{t(element)}</ProtectedRoute>;
 const SUPER = ['superadmin'];
 const ADMIN = ['admin'];
 const TEACHER = ['teacher'];

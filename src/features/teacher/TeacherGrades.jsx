@@ -17,6 +17,7 @@ import { useSchoolUsers } from '../../hooks/useSchoolUsers';
 import { addSchoolDoc, setSchoolDoc, logActivity, byNewest, submissionId } from '../../services/schoolData';
 import { sendNotification } from '../../services/notifications';
 import { sortClasses } from '../../services/classes';
+import { t, dir } from '../../i18n';
 
 const NO_ASSIGNMENT = { id: null, title: 'لا يوجد واجب محدد', subject: '-', className: '-', totalMarks: 0 };
 
@@ -74,7 +75,7 @@ export default function TeacherGrades() {
       setIsModalOpen(false);
       setNewAssignment(emptyAssignment);
     } catch (err) {
-      alert('تعذر إضافة الواجب: ' + err.message);
+      alert(t('تعذر إضافة الواجب: ') + err.message);
     }
   };
 
@@ -135,14 +136,14 @@ export default function TeacherGrades() {
       setSuccessMsg(true);
       setTimeout(() => setSuccessMsg(false), 4000);
     } catch (err) {
-      alert('تعذر حفظ العلامات: ' + err.message);
+      alert(t('تعذر حفظ العلامات: ') + err.message);
     } finally {
       setSaving(false);
     }
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 flex font-sans" dir="rtl">
+    <div className="min-h-screen bg-gray-50 flex font-sans" dir={dir()}>
       {/* السايدبار الذكي */}
       <Sidebar />
 
@@ -154,14 +155,14 @@ export default function TeacherGrades() {
          
           {/* بانر العنوان */}
           <div className="bg-gradient-to-r from-blue-900 via-indigo-900 to-blue-950 p-8 rounded-3xl text-white shadow-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-6 relative overflow-hidden">
-            <div className="absolute -left-12 -bottom-12 w-64 h-64 bg-blue-500/10 rounded-full blur-3xl pointer-events-none"></div>
+            <div className="absolute -end-12 -bottom-12 w-64 h-64 bg-blue-500/10 rounded-full blur-3xl pointer-events-none"></div>
            
             <div className="relative z-10 space-y-2">
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/20 text-blue-200 text-xs font-bold border border-blue-400/20">
-                <FileText className="w-3.5 h-3.5" /> الأنشطة والمهام المدرسية
+                <FileText className="w-3.5 h-3.5" /> {t('الأنشطة والمهام المدرسية')}
               </div>
-              <h1 className="text-3xl font-black">إدارة الواجبات وتصحيحها</h1>
-              <p className="text-blue-100/80 text-sm">أنشئ واجبات جديدة لطلابك، استعرض تسليماتهم، وضع علامات التصحيح والملاحظات بكل سهولة.</p>
+              <h1 className="text-3xl font-black">{t('إدارة الواجبات وتصحيحها')}</h1>
+              <p className="text-blue-100/80 text-sm">{t('أنشئ واجبات جديدة لطلابك، استعرض تسليماتهم، وضع علامات التصحيح والملاحظات بكل سهولة.')}</p>
             </div>
 
             <div className="relative z-10">
@@ -169,7 +170,7 @@ export default function TeacherGrades() {
                 onClick={() => setIsModalOpen(true)}
                 className="bg-white text-blue-950 hover:bg-blue-50 font-black px-6 py-3.5 rounded-2xl text-xs flex items-center gap-2 shadow-lg transition-all cursor-pointer"
               >
-                <PlusCircle className="w-4 h-4 text-blue-600" /> إضافة واجب جديد
+                <PlusCircle className="w-4 h-4 text-blue-600" /> {t('إضافة واجب جديد')}
               </button>
             </div>
           </div>
@@ -177,7 +178,7 @@ export default function TeacherGrades() {
           {/* قائمة الواجبات الحالية (اختيار الواجب لعرض تسليماته) */}
           <div className="space-y-4">
             <h3 className="text-base font-black text-gray-900 flex items-center gap-2">
-              <BookOpen className="w-5 h-5 text-blue-600" /> اختر واجب لاستعراض وتصحيح حلول الطلاب:
+              <BookOpen className="w-5 h-5 text-blue-600" /> {t('اختر واجب لاستعراض وتصحيح حلول الطلاب:')}
             </h3>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -197,20 +198,20 @@ export default function TeacherGrades() {
                       <span className={`text-[10px] px-3 py-1 rounded-xl font-bold ${
                         isSelected ? 'bg-white/20 text-white' : 'bg-blue-50 text-blue-700'
                       }`}>
-                        {assignment.subject} - {assignment.className}
+                        {t(assignment.subject)} - {t(assignment.className)}
                       </span>
                       <span className={`text-xs font-semibold ${isSelected ? 'text-blue-100' : 'text-gray-400'}`}>
-                        من {assignment.totalMarks} درجة
+                        {t('من')} {t(assignment.totalMarks)} {t('درجة')}
                       </span>
                     </div>
 
-                    <h4 className="font-black text-base">{assignment.title}</h4>
+                    <h4 className="font-black text-base">{t(assignment.title)}</h4>
 
                     <div className={`pt-3 border-t flex items-center justify-between text-xs font-semibold ${
                       isSelected ? 'border-white/20 text-blue-100' : 'border-gray-100 text-gray-500'
                     }`}>
-                      <span>آخر موعد: {assignment.dueDate}</span>
-                      <span className="font-bold">انقر للتصحيح ←</span>
+                      <span>{t('آخر موعد:')} {t(assignment.dueDate)}</span>
+                      <span className="font-bold">{t('انقر للتصحيح ←')}</span>
                     </div>
                   </div>
                 );
@@ -223,42 +224,42 @@ export default function TeacherGrades() {
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
                 <h3 className="text-lg font-black text-gray-900">
-                  تصحيح حلول الواجب: <span className="text-blue-600">{selectedAssignment.title}</span>
+                  {t('تصحيح حلول الواجب:')} <span className="text-blue-600">{t(selectedAssignment.title)}</span>
                 </h3>
                 <p className="text-xs text-gray-500 font-medium mt-0.5">
-                  المادة: {selectedAssignment.subject} • الصف: {selectedAssignment.className} • العلامة العظمى: {selectedAssignment.totalMarks}
+                  {t('المادة:')} {t(selectedAssignment.subject)} {t('• الصف:')} {t(selectedAssignment.className)} {t('• العلامة العظمى:')} {t(selectedAssignment.totalMarks)}
                 </p>
               </div>
 
               <span className="text-xs font-bold bg-indigo-50 text-indigo-700 px-3 py-1.5 rounded-xl w-fit">
-                إجمالي الطلاب: {currentSubmissions.length}
+                {t('إجمالي الطلاب:')} {t(currentSubmissions.length)}
               </span>
             </div>
 
             <div className="overflow-x-auto">
-              <table className="w-full text-right">
+              <table className="w-full text-start">
                 <thead>
                   <tr className="border-b border-gray-100 text-gray-400 text-xs font-black">
-                    <th className="pb-4 pr-4">#</th>
-                    <th className="pb-4">اسم الطالب</th>
-                    <th className="pb-4">حالة التسليم</th>
-                    <th className="pb-4 text-center">العلامة الممنوحة (من {selectedAssignment.totalMarks})</th>
-                    <th className="pb-4">ملاحظات المعلم / التغذية الراجعة</th>
+                    <th className="pb-4 ps-4">#</th>
+                    <th className="pb-4">{t('اسم الطالب')}</th>
+                    <th className="pb-4">{t('حالة التسليم')}</th>
+                    <th className="pb-4 text-center">{t('العلامة الممنوحة (من')} {t(selectedAssignment.totalMarks)})</th>
+                    <th className="pb-4">{t('ملاحظات المعلم / التغذية الراجعة')}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-100 text-sm font-bold text-gray-700">
                   {currentSubmissions.map((sub, index) => (
                     <tr key={sub.studentId} className="hover:bg-gray-50/60 transition-colors">
-                      <td className="py-4 pr-4 text-xs text-gray-400 font-semibold">{index + 1}</td>
+                      <td className="py-4 ps-4 text-xs text-gray-400 font-semibold">{index + 1}</td>
                       <td className="py-4">
                         <div className="flex items-center gap-3">
                           <div className="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center font-black text-xs">
                             {sub.studentName.charAt(0)}
                           </div>
                           <div>
-                            <span className="text-gray-900 text-xs sm:text-sm block">{sub.studentName}</span>
-                            <span className="text-[10px] text-gray-400 font-normal">تاريخ التسليم: {sub.submittedDate}</span>
-                            {sub.answer && <span className="text-[11px] text-blue-700 font-normal block mt-1 max-w-xs">الحل: {sub.answer}</span>}
+                            <span className="text-gray-900 text-xs sm:text-sm block">{t(sub.studentName)}</span>
+                            <span className="text-[10px] text-gray-400 font-normal">{t('تاريخ التسليم:')} {t(sub.submittedDate)}</span>
+                            {sub.answer && <span className="text-[11px] text-blue-700 font-normal block mt-1 max-w-xs">{t('الحل:')} {t(sub.answer)}</span>}
                           </div>
                         </div>
                       </td>
@@ -267,7 +268,7 @@ export default function TeacherGrades() {
                           sub.status === 'تم التسليم' ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'
                         }`}>
                           {sub.status === 'تم التسليم' ? <CheckCircle className="w-3.5 h-3.5" /> : <Clock className="w-3.5 h-3.5" />}
-                          {sub.status}
+                          {t(sub.status)}
                         </span>
                       </td>
                       <td className="py-4 text-center">
@@ -276,7 +277,7 @@ export default function TeacherGrades() {
                           min="0"
                           max={selectedAssignment.totalMarks}
                           value={sub.grade}
-                          placeholder="وضع العلامة"
+                          placeholder={t('وضع العلامة')}
                           onChange={(e) => handleGradeChange(sub.studentId, 'grade', e.target.value)}
                           className="w-24 bg-gray-50 border border-gray-200 text-center rounded-xl py-2 text-xs font-black text-gray-800 focus:outline-none focus:border-blue-600 transition-all"
                         />
@@ -285,7 +286,7 @@ export default function TeacherGrades() {
                         <input
                           type="text"
                           value={sub.feedback}
-                          placeholder="أضف ملاحظة أو تصحيح للطالب..."
+                          placeholder={t('أضف ملاحظة أو تصحيح للطالب...')}
                           onChange={(e) => handleGradeChange(sub.studentId, 'feedback', e.target.value)}
                           className="w-full bg-gray-50 border border-gray-200 px-4 py-2 rounded-xl text-xs font-bold text-gray-800 focus:outline-none focus:border-blue-600 transition-all"
                         />
@@ -300,10 +301,10 @@ export default function TeacherGrades() {
             <div className="pt-6 border-t border-gray-100 flex flex-col sm:flex-row items-center justify-between gap-4">
               {successMsg ? (
                 <div className="flex items-center gap-2 text-emerald-600 bg-emerald-50 px-4 py-2 rounded-2xl text-xs font-bold border border-emerald-200 animate-bounce">
-                  <CheckCircle2 className="w-4 h-4" /> تم حفظ التصحيح والدرجات بنجاح وإرسالها للطلاب!
+                  <CheckCircle2 className="w-4 h-4" /> {t('تم حفظ التصحيح والدرجات بنجاح وإرسالها للطلاب!')}
                 </div>
               ) : (
-                <span className="text-xs text-gray-400 font-medium">يمكنك تعديل العلامات وإضافة الملاحظات في أي وقت.</span>
+                <span className="text-xs text-gray-400 font-medium">{t('يمكنك تعديل العلامات وإضافة الملاحظات في أي وقت.')}</span>
               )}
 
               <button
@@ -311,7 +312,7 @@ export default function TeacherGrades() {
                 disabled={saving}
                 className="w-full sm:w-auto bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white font-bold px-8 py-3 rounded-2xl text-xs flex items-center justify-center gap-2 shadow-lg shadow-blue-600/25 transition-all cursor-pointer"
               >
-                <Save className="w-4 h-4" /> {saving ? 'جاري الحفظ...' : 'حفظ واعتماد التصحيح'}
+                <Save className="w-4 h-4" /> {saving ? t('جاري الحفظ...') : t('حفظ واعتماد التصحيح')}
               </button>
             </div>
 
@@ -326,7 +327,7 @@ export default function TeacherGrades() {
           <div className="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 space-y-6 shadow-2xl border border-gray-100 animate-in fade-in zoom-in duration-200">
             <div className="flex items-center justify-between border-b border-gray-100 pb-4">
               <h3 className="text-lg font-black text-gray-900 flex items-center gap-2">
-                <PlusCircle className="w-5 h-5 text-blue-600" /> إضافة واجب دراسي جديد
+                <PlusCircle className="w-5 h-5 text-blue-600" /> {t('إضافة واجب دراسي جديد')}
               </h3>
               <button
                 onClick={() => setIsModalOpen(false)}
@@ -338,11 +339,11 @@ export default function TeacherGrades() {
 
             <form onSubmit={handleAddAssignment} className="space-y-4">
               <div className="space-y-1.5">
-                <label className="text-xs font-bold text-gray-700">عنوان الواجب / الوظيفية</label>
+                <label className="text-xs font-bold text-gray-700">{t('عنوان الواجب / الوظيفية')}</label>
                 <input
                   type="text"
                   required
-                  placeholder="مثال: وظيفية الفصل الثاني - الجبر"
+                  placeholder={t('مثال: وظيفية الفصل الثاني - الجبر')}
                   value={newAssignment.title}
                   onChange={(e) => setNewAssignment({...newAssignment, title: e.target.value})}
                   className="w-full bg-gray-50 border border-gray-200 rounded-2xl px-4 py-3 text-xs font-bold text-gray-800 focus:outline-none focus:border-blue-600"
@@ -351,23 +352,23 @@ export default function TeacherGrades() {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-1.5">
-                  <label className="text-xs font-bold text-gray-700">الصف الدراسي</label>
+                  <label className="text-xs font-bold text-gray-700">{t('الصف الدراسي')}</label>
                   <select
                     value={newAssignment.className || classes[0] || ''}
                     onChange={(e) => setNewAssignment({...newAssignment, className: e.target.value})}
                     className="w-full bg-gray-50 border border-gray-200 rounded-2xl px-4 py-3 text-xs font-bold text-gray-800 focus:outline-none focus:border-blue-600"
                   >
-                    {classes.length === 0 && <option value="">لا يوجد طلاب بعد</option>}
-                    {classes.map((c) => <option key={c} value={c}>{c}</option>)}
+                    {classes.length === 0 && <option value="">{t('لا يوجد طلاب بعد')}</option>}
+                    {classes.map((c) => <option key={c} value={c}>{t(c)}</option>)}
                   </select>
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="text-xs font-bold text-gray-700">المادة التعليمية</label>
+                  <label className="text-xs font-bold text-gray-700">{t('المادة التعليمية')}</label>
                   <input
                     type="text"
                     required
-                    placeholder="مثال: رياضيات"
+                    placeholder={t('مثال: رياضيات')}
                     value={newAssignment.subject}
                     onChange={(e) => setNewAssignment({...newAssignment, subject: e.target.value})}
                     className="w-full bg-gray-50 border border-gray-200 rounded-2xl px-4 py-3 text-xs font-bold text-gray-800 focus:outline-none focus:border-blue-600"
@@ -377,7 +378,7 @@ export default function TeacherGrades() {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-1.5">
-                  <label className="text-xs font-bold text-gray-700">آخر موعد للتسليم</label>
+                  <label className="text-xs font-bold text-gray-700">{t('آخر موعد للتسليم')}</label>
                   <input
                     type="date"
                     required
@@ -388,7 +389,7 @@ export default function TeacherGrades() {
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="text-xs font-bold text-gray-700">العلامة العظمى</label>
+                  <label className="text-xs font-bold text-gray-700">{t('العلامة العظمى')}</label>
                   <input
                     type="number"
                     min="5"
@@ -407,13 +408,13 @@ export default function TeacherGrades() {
                   onClick={() => setIsModalOpen(false)}
                   className="px-6 py-3 rounded-2xl text-xs font-bold bg-gray-100 text-gray-600 hover:bg-gray-200 transition-colors"
                 >
-                  إلغاء
+                  {t('إلغاء')}
                 </button>
                 <button
                   type="submit"
                   className="px-8 py-3 rounded-2xl text-xs font-bold bg-blue-600 text-white hover:bg-blue-700 shadow-lg shadow-blue-600/20 transition-all cursor-pointer"
                 >
-                  نشر الواجب للطلاب
+                  {t('نشر الواجب للطلاب')}
                 </button>
               </div>
             </form>

@@ -5,6 +5,7 @@ import { useSchoolCollection } from './useSchoolCollection';
 import { setSchoolDoc, logActivity } from '../services/schoolData';
 import { todayISO, attendanceDocId } from '../services/attendance';
 import { sortClasses } from '../services/classes';
+import { t } from '../i18n';
 
 /** رصد حضور صف معيّن في يوم معيّن (يستخدمه المعلم) */
 export function useClassAttendance() {
@@ -67,7 +68,7 @@ export function useClassAttendance() {
       setSaved(true);
       setTimeout(() => setSaved(false), 4000);
     } catch (err) {
-      alert('تعذر حفظ الحضور: ' + err.message);
+      alert(t('تعذر حفظ الحضور: ') + err.message);
     } finally {
       setSaving(false);
     }

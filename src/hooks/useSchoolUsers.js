@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { subscribeUsers, createAccount, updateUser, deleteUserProfile } from '../services/users';
 import { logActivity } from '../services/schoolData';
+import { t } from '../i18n';
 
 // تحويل الأدوار بين قاعدة البيانات والواجهة
 export const ROLE_TO_AR = { admin: 'مدير', teacher: 'معلم', student: 'طالب' };
@@ -83,7 +84,7 @@ export function useSchoolUsers() {
   };
 
   const openEditModal = (user) => {
-    if (user.role === 'مدير') return alert('لا يمكن تعديل حساب مدير المدرسة من هنا');
+    if (user.role === 'مدير') return alert(t('لا يمكن تعديل حساب مدير المدرسة من هنا'));
     setCurrentUser(user);
     setIsEditModalOpen(true);
   };
@@ -109,8 +110,8 @@ export function useSchoolUsers() {
 
   const handleDeleteUser = async (id) => {
     const target = users.find((u) => u.id === id);
-    if (target?.role === 'مدير') return alert('لا يمكن حذف حساب مدير المدرسة');
-    if (window.confirm('هل أنت متأكد من حذف هذا المستخدم؟ لن يتمكن من الدخول بعد الآن.')) {
+    if (target?.role === 'مدير') return alert(t('لا يمكن حذف حساب مدير المدرسة'));
+    if (window.confirm(t('هل أنت متأكد من حذف هذا المستخدم؟ لن يتمكن من الدخول بعد الآن.'))) {
       try {
         await deleteUserProfile(id);
         logActivity(schoolId, `تم حذف المستخدم: ${target?.name || ''}`, 'delete');

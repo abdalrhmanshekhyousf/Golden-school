@@ -2,6 +2,7 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import { BookOpen, Calculator, FlaskConical, Globe2, PenTool, Award, Sparkles, Palette } from 'lucide-react';
 import AnimatedLogo from './AnimatedLogo';
+import { t } from '../i18n';
 
 // أيقونات المواد تدور حول الشعار
 const ORBIT = [
@@ -83,18 +84,18 @@ export default function HeroIllustration() {
 
       {/* شارات عائمة */}
       <motion.div
-        className="absolute -right-2 top-10 bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl px-3 py-2 flex items-center gap-2 text-xs font-bold text-white"
+        className="absolute -start-2 top-10 bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl px-3 py-2 flex items-center gap-2 text-xs font-bold text-white"
         animate={{ y: [0, -10, 0] }}
         transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
       >
-        <Award className="w-4 h-4 text-amber-300" /> علامة كاملة!
+        <Award className="w-4 h-4 text-amber-300" /> {t('علامة كاملة!')}
       </motion.div>
       <motion.div
-        className="absolute -left-4 bottom-12 bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl px-3 py-2 flex items-center gap-2 text-xs font-bold text-white"
+        className="absolute -end-4 bottom-12 bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl px-3 py-2 flex items-center gap-2 text-xs font-bold text-white"
         animate={{ y: [0, 10, 0] }}
         transition={{ duration: 3.4, repeat: Infinity, ease: 'easeInOut', delay: 0.5 }}
       >
-        <Sparkles className="w-4 h-4 text-sky-300" /> حضور 100%
+        <Sparkles className="w-4 h-4 text-sky-300" /> {t('حضور 100%')}
       </motion.div>
     </div>
   );

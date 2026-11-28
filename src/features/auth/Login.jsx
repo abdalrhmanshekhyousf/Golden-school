@@ -13,6 +13,8 @@ import { useAuth } from '../../context/AuthContext';
 import AnimatedLogo from '../../components/AnimatedLogo';
 import HeroIllustration from '../../components/HeroIllustration';
 import { ROLE_HOME } from '../../services/users';
+import { t, dir } from '../../i18n';
+import PrefsToggles from '../../components/PrefsToggles';
 
 export default function Login() {
   const [email, setEmail] = useState('');
@@ -48,12 +50,12 @@ export default function Login() {
   };
 
   return (
-    <div className="min-h-screen flex bg-gray-50 font-sans" dir="rtl">
+    <div className="min-h-screen flex bg-gray-50 font-sans" dir={dir()}>
       {/* القسم الأيمن (البانر الجمالي الترحيبي) */}
       <div className="hidden lg:flex lg:w-1/2 relative bg-gradient-to-br from-indigo-900 via-blue-900 to-indigo-950 p-12 flex-col justify-between text-white overflow-hidden shadow-2xl">
         {/* تأثيرات خلفية جمالية */}
-        <div className="absolute -top-24 -right-24 w-96 h-96 bg-blue-500/10 rounded-full blur-3xl pointer-events-none"></div>
-        <div className="absolute -bottom-24 -left-24 w-96 h-96 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none"></div>
+        <div className="absolute -top-24 -start-24 w-96 h-96 bg-blue-500/10 rounded-full blur-3xl pointer-events-none"></div>
+        <div className="absolute -bottom-24 -end-24 w-96 h-96 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none"></div>
 
         {/* الشعار العلوي */}
         <motion.div
@@ -80,14 +82,14 @@ export default function Login() {
         >
           <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-blue-500/10 border border-blue-400/20 text-blue-300 text-xs font-semibold backdrop-blur-md">
             <Sparkles className="w-3.5 h-3.5" />
-            منصة إدارة مدرسية متكاملة
+            {t('منصة إدارة مدرسية متكاملة')}
           </div>
           <h1 className="text-4xl xl:text-5xl font-black tracking-tight leading-tight">
-            مستقبل التعليم الذكي{' '}
-            <span className="bg-gradient-to-l from-amber-200 via-amber-400 to-orange-400 bg-clip-text text-transparent">يبدأ من هنا</span>
+            {t('مستقبل التعليم الذكي')}{' '}
+            <span className="bg-gradient-to-l from-amber-200 via-amber-400 to-orange-400 bg-clip-text text-transparent">{t('يبدأ من هنا')}</span>
           </h1>
           <p className="text-blue-100/80 text-base leading-relaxed">
-            نظام متطور يجمع الإدارة، المعلمين، والطلاب في بيئة رقمية واحدة سلسة، تتيح متابعة الحضور، رصد العلامات، والواجبات بكل كفاءة واحترافية.
+            {t('نظام متطور يجمع الإدارة، المعلمين، والطلاب في بيئة رقمية واحدة سلسة، تتيح متابعة الحضور، رصد العلامات، والواجبات بكل كفاءة واحترافية.')}
           </p>
         </motion.div>
 
@@ -106,22 +108,26 @@ export default function Login() {
           transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
         >
          
+          <div className="flex justify-end mb-4">
+            <PrefsToggles />
+          </div>
+
           {/* رأس النموذج */}
           <div className="text-center mb-8">
             <div className="lg:hidden w-20 h-20 mx-auto mb-4">
               <AnimatedLogo size={80} />
             </div>
-            <h2 className="text-2xl sm:text-3xl font-bold text-gray-900">أهلاً بك مجدداً</h2>
-            <p className="text-sm text-gray-500 mt-2">سجّل دخولك بالحساب الذي أعطتك إياه إدارة المدرسة</p>
+            <h2 className="text-2xl sm:text-3xl font-bold text-gray-900">{t('أهلاً بك مجدداً')}</h2>
+            <p className="text-sm text-gray-500 mt-2">{t('سجّل دخولك بالحساب الذي أعطتك إياه إدارة المدرسة')}</p>
           </div>
 
           <form onSubmit={handleLogin} className="space-y-6">
            
             {/* حقل البريد الإلكتروني */}
             <div className="space-y-1.5">
-              <label className="block text-sm font-semibold text-gray-700">البريد الإلكتروني</label>
+              <label className="block text-sm font-semibold text-gray-700">{t('البريد الإلكتروني')}</label>
               <div className="relative">
-                <span className="absolute inset-y-0 right-0 flex items-center pr-3.5 pointer-events-none text-gray-400">
+                <span className="absolute inset-y-0 start-0 flex items-center ps-3.5 pointer-events-none text-gray-400">
                   <Mail className="w-5 h-5" />
                 </span>
                 <input
@@ -130,16 +136,16 @@ export default function Login() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="name@schoolflow.com"
-                  className="w-full pr-11 pl-4 py-3 rounded-xl border border-gray-200 bg-gray-50/30 text-gray-800 text-sm focus:bg-white focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 outline-none transition-all"
+                  className="w-full ps-11 pe-4 py-3 rounded-xl border border-gray-200 bg-gray-50/30 text-gray-800 text-sm focus:bg-white focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 outline-none transition-all"
                 />
               </div>
             </div>
 
             {/* حقل كلمة المرور */}
             <div className="space-y-1.5">
-              <label className="block text-sm font-semibold text-gray-700">كلمة المرور</label>
+              <label className="block text-sm font-semibold text-gray-700">{t('كلمة المرور')}</label>
               <div className="relative">
-                <span className="absolute inset-y-0 right-0 flex items-center pr-3.5 pointer-events-none text-gray-400">
+                <span className="absolute inset-y-0 start-0 flex items-center ps-3.5 pointer-events-none text-gray-400">
                   <Lock className="w-5 h-5" />
                 </span>
                 <input
@@ -148,12 +154,12 @@ export default function Login() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
-                  className="w-full pr-11 pl-12 py-3 rounded-xl border border-gray-200 bg-gray-50/30 text-gray-800 text-sm focus:bg-white focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 outline-none transition-all"
+                  className="w-full ps-11 pe-12 py-3 rounded-xl border border-gray-200 bg-gray-50/30 text-gray-800 text-sm focus:bg-white focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 outline-none transition-all"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute inset-y-0 left-0 flex items-center pl-3.5 text-gray-400 hover:text-gray-600 transition-colors"
+                  className="absolute inset-y-0 end-0 flex items-center pe-3.5 text-gray-400 hover:text-gray-600 transition-colors"
                 >
                   {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
                 </button>
@@ -166,19 +172,19 @@ export default function Login() {
                 onClick={handleForgot}
                 className="text-xs font-bold text-blue-600 hover:text-blue-800 hover:underline"
               >
-                نسيت كلمة السر؟
+                {t('نسيت كلمة السر؟')}
               </button>
             </div>
 
             {info && (
               <div className="bg-emerald-50 border border-emerald-100 p-3.5 rounded-2xl text-sm text-emerald-700 font-semibold">
-                {info}
+                {t(info)}
               </div>
             )}
 
             {error && (
               <div className="bg-red-50 border border-red-100 p-3.5 rounded-2xl text-sm text-red-700 font-semibold">
-                {error}
+                {t(error)}
               </div>
             )}
 
@@ -188,7 +194,7 @@ export default function Login() {
               disabled={submitting}
               className="disabled:opacity-60 w-full group relative inline-flex items-center justify-center gap-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold py-3.5 px-6 rounded-xl shadow-lg shadow-blue-600/25 hover:shadow-xl hover:shadow-blue-600/35 active:scale-[0.99] transition-all duration-200"
             >
-              <span>{submitting ? 'جاري الدخول...' : 'تسجيل الدخول للنظام'}</span>
+              <span>{submitting ? t('جاري الدخول...') : t('تسجيل الدخول للنظام')}</span>
               <ArrowRight className="w-4 h-4 rotate-180 group-hover:-translate-x-1 transition-transform" />
             </button>
           </form>
@@ -196,7 +202,7 @@ export default function Login() {
           {/* الوضع التجريبي فقط: حسابات جاهزة للدخول بضغطة */}
           {import.meta.env.MODE === 'demo' && (
             <div className="mt-6 bg-amber-50 border border-amber-200 rounded-2xl p-4 space-y-2">
-              <div className="text-xs font-black text-amber-800">وضع تجريبي: بيانات وهمية (كلمة السر لكل الحسابات: demo123)</div>
+              <div className="text-xs font-black text-amber-800">{t('وضع تجريبي: بيانات وهمية (كلمة السر لكل الحسابات: demo123)')}</div>
               <div className="grid grid-cols-2 gap-2">
                 {[
                   ['مدير التطبيق', 'super@demo.com'],
@@ -208,10 +214,10 @@ export default function Login() {
                     key={mail}
                     type="button"
                     onClick={() => { setEmail(mail); setPassword('demo123'); }}
-                    className="text-right bg-white hover:bg-amber-100 border border-amber-200 rounded-xl px-3 py-2 transition-colors cursor-pointer"
+                    className="text-start bg-white hover:bg-amber-100 border border-amber-200 rounded-xl px-3 py-2 transition-colors cursor-pointer"
                   >
-                    <div className="text-xs font-black text-gray-900">{label}</div>
-                    <div className="text-[10px] text-gray-500" dir="ltr">{mail}</div>
+                    <div className="text-xs font-black text-gray-900">{t(label)}</div>
+                    <div className="text-[10px] text-gray-500" dir="ltr">{t(mail)}</div>
                   </button>
                 ))}
               </div>
