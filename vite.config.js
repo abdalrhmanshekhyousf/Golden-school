@@ -2,17 +2,8 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { VitePWA } from 'vite-plugin-pwa'
-import { fileURLToPath } from 'node:url'
 
-export default defineConfig(({ mode }) => ({
-  // الوضع التجريبي (npm run demo): Firebase وهمي ببيانات تجريبية داخل المتصفح
-  resolve: mode === 'demo' ? {
-    alias: {
-      'firebase/app': fileURLToPath(new URL('./src/demo/fake-app.js', import.meta.url)),
-      'firebase/auth': fileURLToPath(new URL('./src/demo/fake-auth.js', import.meta.url)),
-      'firebase/firestore': fileURLToPath(new URL('./src/demo/fake-firestore.js', import.meta.url)),
-    },
-  } : undefined,
+export default defineConfig({
   plugins: [
     react(),
     tailwindcss(),
@@ -44,7 +35,7 @@ export default defineConfig(({ mode }) => ({
         maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
         navigateFallback: '/index.html',
       },
-      devOptions: { enabled: mode !== 'demo' },
+      devOptions: { enabled: true },
     }),
   ],
-}))
+})

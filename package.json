@@ -5,13 +5,11 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "demo": "vite --mode demo",
     "build": "vite build",
     "lint": "oxlint",
     "preview": "vite preview",
     "gen:dark": "node scripts/gen-dark-css.cjs",
     "predev": "npm run gen:dark",
-    "predemo": "npm run gen:dark",
     "prebuild": "npm run gen:dark"
   },
   "dependencies": {

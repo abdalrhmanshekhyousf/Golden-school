@@ -45,7 +45,6 @@ html.dark main .rounded-3xl.shadow-sm:hover { box-shadow: 0 12px 30px -12px rgb(
 .dark .bg-white { background-color: #131c2e; }
 .dark .bg-white\/10 { background-color: color-mix(in oklab, #131c2e 10%, transparent); }
 .dark .bg-white\/20 { background-color: color-mix(in oklab, #131c2e 20%, transparent); }
-.dark .border-amber-200 { border-color: color-mix(in oklab, #f59e0b 38%, #131c2e); }
 .dark .border-blue-100 { border-color: color-mix(in oklab, #3b82f6 28%, #131c2e); }
 .dark .border-blue-200 { border-color: color-mix(in oklab, #3b82f6 38%, #131c2e); }
 .dark .border-emerald-100 { border-color: color-mix(in oklab, #10b981 28%, #131c2e); }
@@ -84,7 +83,6 @@ html.dark main .rounded-3xl.shadow-sm:hover { box-shadow: 0 12px 30px -12px rgb(
 .dark .hover\:text-red-600:hover { color: #f87171; }
 .dark .text-amber-600 { color: #fbbf24; }
 .dark .text-amber-700 { color: #fcd34d; }
-.dark .text-amber-800 { color: #fde68a; }
 .dark .text-blue-600 { color: #60a5fa; }
 .dark .text-blue-700 { color: #93c5fd; }
 .dark .text-blue-900 { color: #bfdbfe; }

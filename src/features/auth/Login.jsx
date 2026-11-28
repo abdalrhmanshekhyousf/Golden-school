@@ -199,30 +199,6 @@ export default function Login() {
             </button>
           </form>
 
-          {/* الوضع التجريبي فقط: حسابات جاهزة للدخول بضغطة */}
-          {import.meta.env.MODE === 'demo' && (
-            <div className="mt-6 bg-amber-50 border border-amber-200 rounded-2xl p-4 space-y-2">
-              <div className="text-xs font-black text-amber-800">{t('وضع تجريبي: بيانات وهمية (كلمة السر لكل الحسابات: demo123)')}</div>
-              <div className="grid grid-cols-2 gap-2">
-                {[
-                  ['مدير التطبيق', 'super@demo.com'],
-                  ['مدير المدرسة', 'admin@demo.com'],
-                  ['مدرس', 'teacher@demo.com'],
-                  ['طالب', 'student@demo.com'],
-                ].map(([label, mail]) => (
-                  <button
-                    key={mail}
-                    type="button"
-                    onClick={() => { setEmail(mail); setPassword('demo123'); }}
-                    className="text-start bg-white hover:bg-amber-100 border border-amber-200 rounded-xl px-3 py-2 transition-colors cursor-pointer"
-                  >
-                    <div className="text-xs font-black text-gray-900">{t(label)}</div>
-                    <div className="text-[10px] text-gray-500" dir="ltr">{t(mail)}</div>
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
 
         </motion.div>
       </div>

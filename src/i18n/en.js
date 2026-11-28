@@ -82,7 +82,6 @@ export const EN = {
   'تم إيقاف هذا الحساب، تواصل مع الإدارة': 'This account is disabled. Contact the administration.',
   'المدرسة المرتبطة بهذا الحساب غير موجودة': "This account's school no longer exists",
   'تم إيقاف حساب المدرسة، تواصل مع إدارة المنصة': 'This school is disabled. Contact the platform administrator.',
-  'وضع تجريبي: بيانات وهمية (كلمة السر لكل الحسابات: demo123)': 'Demo mode: sample data (password for all accounts: demo123)',
 
   // ---------- الإشعارات والبحث ----------
   'الإشعارات والتنبيهات': 'Notifications', 'تحديد الكل مقروء': 'Mark all as read', 'حذف الكل': 'Clear all',
