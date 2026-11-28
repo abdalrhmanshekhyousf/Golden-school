@@ -137,3 +137,8 @@ button:active:not(:disabled) { transform: scale(0.97); }
     transition-duration: 0.01ms !important;
   }
 }
+
+/* مساحة لشريط التنقل السفلي على الموبايل */
+@media (max-width: 1023px) {
+  main { padding-bottom: 6rem !important; }
+}

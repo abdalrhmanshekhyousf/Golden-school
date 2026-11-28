@@ -108,7 +108,7 @@ export default function Navbar() {
   return (
     <header className="bg-white border-b border-gray-100 px-6 py-4 flex items-center justify-between sticky top-0 z-40 shadow-xs">
       {/* بحث سريع */}
-      <div ref={searchRef} className="relative w-72 max-w-sm">
+      <div ref={searchRef} className="relative w-72 max-w-sm hidden md:block">
         <div className="flex items-center gap-3 bg-gray-50 border border-gray-200/80 px-4 py-2 rounded-2xl">
           <Search className="w-4 h-4 text-gray-400" />
           <input

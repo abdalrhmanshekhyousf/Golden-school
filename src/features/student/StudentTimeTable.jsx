@@ -63,7 +63,7 @@ export default function StudentTimetable() {
             </div>
 
             <div className="bg-white/10 backdrop-blur-md px-5 py-3 rounded-2xl border border-white/10 text-center relative z-10">
-              <span className="block text-2xl font-black text-amber-300">{t('الصف الثامن (أ)')}</span>
+              <span className="block text-2xl font-black text-amber-300">{t(user?.class || '-')}</span>
               <span className="text-[10px] text-blue-200 font-bold">{t('الشعبة الدراسية')}</span>
             </div>
           </div>

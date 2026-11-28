@@ -65,6 +65,7 @@ export default function Sidebar() {
   };
 
   return (
+    <>
     <aside className="w-64 bg-gray-950 text-white min-h-screen p-6 flex flex-col justify-between hidden lg:flex border-e border-gray-900" dir={dir()}>
       <div className="space-y-8">
        
@@ -116,5 +117,38 @@ export default function Sidebar() {
         </button>
       </div>
     </aside>
+
+    {/* شريط تنقل سفلي للموبايل (السايدبار مخفي على الشاشات الصغيرة) */}
+    <nav
+      className="lg:hidden fixed bottom-0 inset-x-0 z-50 bg-gray-950 border-t border-gray-900 grid px-1 pt-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))]"
+      style={{ gridTemplateColumns: `repeat(${currentMenuItems.length + 1}, minmax(0, 1fr))` }}
+      dir={dir()}
+    >
+      {currentMenuItems.map((item) => {
+        const Icon = item.icon;
+        const isActive = location.pathname === item.path;
+        return (
+          <Link
+            key={item.path}
+            to={item.path}
+            className={`flex flex-col items-center gap-1 py-1.5 rounded-xl text-[10px] font-bold transition-colors ${
+              isActive ? 'text-blue-400' : 'text-gray-400 hover:text-white'
+            }`}
+          >
+            <Icon className="w-5 h-5" />
+            <span className="truncate max-w-full">{t(item.name)}</span>
+          </Link>
+        );
+      })}
+      <button
+        type="button"
+        onClick={handleLogout}
+        className="flex flex-col items-center gap-1 py-1.5 rounded-xl text-[10px] font-bold text-red-400 cursor-pointer"
+      >
+        <LogOut className="w-5 h-5" />
+        <span className="truncate max-w-full">{t('تسجيل الخروج')}</span>
+      </button>
+    </nav>
+    </>
   );
 }
