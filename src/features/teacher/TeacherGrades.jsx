@@ -16,6 +16,7 @@ import { useSchoolCollection } from '../../hooks/useSchoolCollection';
 import { useSchoolUsers } from '../../hooks/useSchoolUsers';
 import { addSchoolDoc, setSchoolDoc, logActivity, byNewest, submissionId } from '../../services/schoolData';
 import { sendNotification } from '../../services/notifications';
+import { sortClasses } from '../../services/classes';
 
 const NO_ASSIGNMENT = { id: null, title: 'لا يوجد واجب محدد', subject: '-', className: '-', totalMarks: 0 };
 
@@ -31,7 +32,7 @@ export default function TeacherGrades() {
     [allAssignments, user.id],
   );
   const classes = useMemo(
-    () => [...new Set(users.filter((u) => u.raw.role === 'student' && u.raw.class).map((u) => u.raw.class))].sort(),
+    () => sortClasses([...new Set(users.filter((u) => u.raw.role === 'student' && u.raw.class).map((u) => u.raw.class))]),
     [users],
   );
 

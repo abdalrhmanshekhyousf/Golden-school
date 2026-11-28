@@ -12,7 +12,7 @@ const firebaseConfig = {
   measurementId: import.meta.env.VITE_FIREBASE_MEASUREMENT_ID,
 };
 
-if (!firebaseConfig.apiKey) {
+if (!firebaseConfig.apiKey && import.meta.env.MODE !== 'demo') {
   console.error('إعدادات Firebase غير موجودة. انسخ .env.example إلى .env وضع قيم مشروعك.');
 }
 

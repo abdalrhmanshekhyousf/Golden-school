@@ -1,6 +1,6 @@
 import React from 'react';
 import { UserPlus, Search, Edit2, Trash2, Shield, GraduationCap, Briefcase } from 'lucide-react';
-import { ResponsiveContainer, PieChart, Pie, Cell, Tooltip } from 'recharts';
+import { TeachersBySubjectChart } from '../../components/Charts';
 import Sidebar from '../../components/Sidbar';
 import Navbar from '../../components/Navbar';
 import UserFormModals from '../../components/UserFormModals';
@@ -17,29 +17,9 @@ export default function UsersManagement() {
   const totalTeachers = users.filter(u => u.role === 'معلم').length;
   const totalAdmins = users.filter(u => u.role === 'مدير').length;
 
-  // تجهيز بيانات التمثيل البياني الدائري (المدراء + تجميع الأساتذة حسب المادة)
+  // المعلمون (للرسم البياني حسب المادة)
   const teachersList = users.filter(u => u.role === 'معلم');
-  const adminsList = users.filter(u => u.role === 'مدير');
 
-  // تجميع أعداد المعلمين حسب المادة (department)
-  const subjectCounts = teachersList.reduce((acc, teacher) => {
-    const sub = teacher.department || 'أخرى';
-    acc[sub] = (acc[sub] || 0) + 1;
-    return acc;
-  }, {});
-
-  const COLORS = ['#3b82f6', '#10b981', '#f59e0b', '#ec4899', '#8b5cf6', '#6366f1'];
-
-  const pieChartData = [
-    // إضافة المدراء كبند مستقل
-    { name: 'الإدارة', value: adminsList.length, color: '#111827' },
-    // إضافة مواد الأساتذة
-    ...Object.keys(subjectCounts).map((subject, index) => ({
-      name: `معلمو ${subject}`,
-      value: subjectCounts[subject],
-      color: COLORS[index % COLORS.length]
-    }))
-  ];
 
   return (
     <div className="min-h-screen bg-gray-50 flex font-sans" dir="rtl">
@@ -54,7 +34,7 @@ export default function UsersManagement() {
           <div className="bg-gray-900 p-8 rounded-3xl text-white shadow-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
             <div>
               <h1 className="text-3xl font-black mb-2">إدارة المستخدمين والتحليلات</h1>
-              <p className="text-gray-300 text-sm">توزيع الإدارة ومعلمي المواد الدراسية (بدون احتساب الطلاب).</p>
+              <p className="text-gray-300 text-sm">إضافة وتعديل حسابات المعلمين والطلاب، ومتابعة توزيع المعلمين على المواد.</p>
             </div>
             <button
               onClick={openAddModal}
@@ -69,29 +49,11 @@ export default function UsersManagement() {
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             <div className="bg-white p-6 rounded-3xl shadow-sm border border-gray-100 lg:col-span-2 flex flex-col justify-between">
               <div className="flex items-center justify-between mb-4">
-                <h3 className="text-lg font-black text-gray-900">توزيع الأساتذة حسب المادة والمدراء</h3>
-                <span className="text-xs bg-blue-50 text-blue-600 px-3 py-1 rounded-xl font-bold">تمثيل دائري</span>
+                <h3 className="text-lg font-black text-gray-900">عدد المعلمين حسب المادة</h3>
+                <span className="text-xs bg-blue-50 text-blue-600 px-3 py-1 rounded-xl font-bold">{teachersList.length} معلم</span>
               </div>
               <div className="h-72 w-full">
-                <ResponsiveContainer width="100%" height="100%">
-                  <PieChart>
-                    <Pie
-                      data={pieChartData}
-                      cx="50%"
-                      cy="50%"
-                      innerRadius={70}
-                      outerRadius={100}
-                      paddingAngle={5}
-                      dataKey="value"
-                      label={({ name, percent }) => `${name} (${(percent * 100).toFixed(0)}%)`}
-                    >
-                      {pieChartData.map((entry, index) => (
-                        <Cell key={`cell-${index}`} fill={entry.color} />
-                      ))}
-                    </Pie>
-                    <Tooltip contentStyle={{ backgroundColor: '#111827', borderRadius: '1rem', color: '#fff', border: 'none' }} />
-                  </PieChart>
-                </ResponsiveContainer>
+                <TeachersBySubjectChart teachers={teachersList} />
               </div>
             </div>
 
@@ -102,7 +64,7 @@ export default function UsersManagement() {
                   <GraduationCap className="w-6 h-6" />
                 </div>
                 <div>
-                  <p className="text-xs text-gray-400 font-bold">إجمالي الطلاب (غير مشمولين بالرسم)</p>
+                  <p className="text-xs text-gray-400 font-bold">إجمالي الطلاب</p>
                   <h3 className="text-xl font-black text-gray-900">{totalStudents}</h3>
                 </div>
               </div>

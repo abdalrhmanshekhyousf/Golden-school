@@ -4,10 +4,37 @@ import { useSchoolCollection } from '../hooks/useSchoolCollection';
 import { timeAgo, byNewest } from '../services/schoolData';
 import { isForUser, loadNotifState, saveNotifState } from '../services/notifications';
 import { ROLE_LABELS } from '../services/users';
-import { Bell, Search, Megaphone, Globe } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { Bell, Search, Megaphone, Globe, FileText, LayoutDashboard } from 'lucide-react';
+
+// صفحات كل دور مع كلمات مفتاحية للبحث السريع
+const SEARCH_PAGES = {
+  admin: [
+    { name: 'لوحة التحكم', path: '/admin', keys: 'احصائيات نشاطات حضور' },
+    { name: 'إدارة المستخدمين', path: '/usermangment', keys: 'طلاب معلمين مدرسين حسابات' },
+    { name: 'الجداول المدرسية', path: '/schedules', keys: 'حصص جدول' },
+    { name: 'المقررات التعليمية', path: '/courses', keys: 'مواد مقررات' },
+  ],
+  teacher: [
+    { name: 'لوحة المعلم', path: '/teacher', keys: 'واجب جديد حضور سريع' },
+    { name: 'جدول حصصي', path: '/teacher/schedule', keys: 'حصص جدول' },
+    { name: 'الحضور والغياب', path: '/teacher/attendance', keys: 'غياب تأخير رصد' },
+    { name: 'الواجبات والدرجات', path: '/teacher/grades', keys: 'علامات تصحيح واجبات' },
+  ],
+  student: [
+    { name: 'نظرة عامة', path: '/student', keys: 'معدل' },
+    { name: 'جدولي الدراسي', path: '/student/schedule', keys: 'حصص جدول' },
+    { name: 'الواجبات والمهام', path: '/student/assignments', keys: 'تسليم واجب' },
+    { name: 'سجل العلامات', path: '/student/grades', keys: 'علامات درجات معدل' },
+  ],
+};
 
 export default function Navbar() {
   const { user } = useAuth();
+  const navigate = useNavigate();
+  const [searchQuery, setSearchQuery] = useState('');
+  const [showSearch, setShowSearch] = useState(false);
+  const searchRef = useRef(null);
   const { data: notifDocs } = useSchoolCollection('notifications');
   const [notifState, setNotifState] = useState(() => loadNotifState(user?.id));
 
@@ -55,6 +82,33 @@ export default function Navbar() {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
+  // نتائج البحث السريع: الصفحات + الإشعارات
+  const searchResults = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return [];
+    const pages = (SEARCH_PAGES[user?.role] || [])
+      .filter((p) => `${p.name} ${p.keys}`.toLowerCase().includes(q))
+      .map((p) => ({ id: p.path, type: 'page', title: p.name, path: p.path }));
+    const notifs = notifications
+      .filter((n) => `${n.title} ${n.message}`.toLowerCase().includes(q))
+      .slice(0, 5)
+      .map((n) => ({ id: n.id, type: 'notif', title: n.title, sub: n.message }));
+    return [...pages, ...notifs];
+  }, [searchQuery, notifications, user?.role]);
+
+  const openResult = (r) => {
+    setShowSearch(false);
+    setSearchQuery('');
+    if (r.type === 'page') navigate(r.path);
+    else setShowDropdown(true);
+  };
+
+  useEffect(() => {
+    const close = (e) => { if (searchRef.current && !searchRef.current.contains(e.target)) setShowSearch(false); };
+    document.addEventListener('mousedown', close);
+    return () => document.removeEventListener('mousedown', close);
+  }, []);
+
   const unreadCount = notifications.filter(n => !n.read).length;
 
   const handleMarkAllAsRead = () => {
@@ -68,13 +122,44 @@ export default function Navbar() {
   return (
     <header className="bg-white border-b border-gray-100 px-6 py-4 flex items-center justify-between sticky top-0 z-40 shadow-xs">
       {/* بحث سريع */}
-      <div className="flex items-center gap-3 bg-gray-50 border border-gray-200/80 px-4 py-2 rounded-2xl w-72 max-w-sm">
-        <Search className="w-4 h-4 text-gray-400" />
-        <input 
-          type="text" 
-          placeholder={currentLang === 'ar' ? "ابحث عن مادة، واجب، أو إعلان..." : "Search for subject, assignment..."} 
-          className="bg-transparent border-none text-xs font-bold text-gray-800 focus:outline-none w-full"
-        />
+      <div ref={searchRef} className="relative w-72 max-w-sm">
+        <div className="flex items-center gap-3 bg-gray-50 border border-gray-200/80 px-4 py-2 rounded-2xl">
+          <Search className="w-4 h-4 text-gray-400" />
+          <input
+            type="text"
+            value={searchQuery}
+            onChange={(e) => { setSearchQuery(e.target.value); setShowSearch(true); }}
+            onFocus={() => setShowSearch(true)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' && searchResults[0]) openResult(searchResults[0]);
+              if (e.key === 'Escape') setShowSearch(false);
+            }}
+            placeholder={currentLang === 'ar' ? "ابحث عن صفحة، واجب، أو إعلان..." : "Search pages, assignments..."}
+            className="bg-transparent border-none text-xs font-bold text-gray-800 focus:outline-none w-full"
+          />
+        </div>
+
+        {showSearch && searchQuery.trim() && (
+          <div className="absolute mt-2 w-full bg-white rounded-2xl shadow-2xl border border-gray-100 p-2 z-50 max-h-80 overflow-y-auto">
+            {searchResults.length === 0 ? (
+              <div className="py-6 text-center text-xs text-gray-400 font-bold">لا توجد نتائج</div>
+            ) : searchResults.map((r) => (
+              <button
+                key={r.type + r.id}
+                onClick={() => openResult(r)}
+                className="w-full text-right flex items-start gap-3 p-2.5 rounded-xl hover:bg-gray-50 transition-colors cursor-pointer"
+              >
+                {r.type === 'page'
+                  ? <LayoutDashboard className="w-4 h-4 text-blue-600 mt-0.5 shrink-0" />
+                  : <FileText className="w-4 h-4 text-amber-500 mt-0.5 shrink-0" />}
+                <div className="min-w-0">
+                  <div className="text-xs font-black text-gray-900 truncate">{r.title}</div>
+                  {r.sub && <div className="text-[11px] text-gray-500 truncate">{r.sub}</div>}
+                </div>
+              </button>
+            ))}
+          </div>
+        )}
       </div>
 
       {/* أزرار الإشعارات، تبديل اللغة، وحساب المستخدم */}

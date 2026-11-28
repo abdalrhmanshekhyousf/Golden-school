@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react';
-import { UserPlus, Search, Edit2, Trash2, Shield, GraduationCap, Briefcase, Activity, CheckCircle, Clock, TrendingUp, BookOpen } from 'lucide-react';
-import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, PieChart, Pie, Cell } from 'recharts';
+import { UserPlus, Search, Edit2, Trash2, Shield, GraduationCap, Briefcase, Activity, Clock, TrendingUp, BookOpen } from 'lucide-react';
+import { AttendanceChart, AttendanceBadge, TeachersBySubjectChart } from '../../components/Charts';
 import Sidebar from '../../components/Sidbar';
 import Navbar from '../../components/Navbar';
 import UserFormModals from '../../components/UserFormModals';
@@ -32,24 +32,11 @@ export default function AdminDashboard() {
   const totalTeachers = users.filter(u => u.role === 'معلم').length;
   const totalAdmins = users.filter(u => u.role === 'مدير').length;
 
-  // إعداد بيانات الرسم الدائري للأساتذة حسب المواد والمدراء
   const teachersList = users.filter(u => u.role === 'معلم');
-  const adminsList = users.filter(u => u.role === 'مدير');
-  const subjectCounts = teachersList.reduce((acc, teacher) => {
-    const sub = teacher.department || 'أخرى';
-    acc[sub] = (acc[sub] || 0) + 1;
-    return acc;
-  }, {});
-
-  const COLORS = ['#3b82f6', '#10b981', '#f59e0b', '#ec4899', '#8b5cf6'];
-  const pieChartData = [
-    { name: 'الإدارة', value: adminsList.length, color: '#111827' },
-    ...Object.keys(subjectCounts).map((subject, index) => ({
-      name: `معلمو ${subject}`,
-      value: subjectCounts[subject],
-      color: COLORS[index % COLORS.length]
-    }))
-  ];
+  // متوسط الحضور لآخر أيام الدوام المعروضة بالرسم
+  const avgAttendance = attendanceData.length
+    ? Math.round(attendanceData.reduce((s, d) => s + d.attendance, 0) / attendanceData.length)
+    : null;
 
   return (
     <div className="min-h-screen bg-gray-50 flex font-sans" dir="rtl">
@@ -82,21 +69,12 @@ export default function AdminDashboard() {
             <div className="bg-white p-6 rounded-3xl shadow-sm border border-gray-100 flex flex-col justify-between">
               <div className="flex items-center justify-between mb-4">
                 <h3 className="text-lg font-black text-gray-900 flex items-center gap-2">
-                  <TrendingUp className="w-5 h-5 text-emerald-500" /> نسبة الحضور الأسبوعية (%)
+                  <TrendingUp className="w-5 h-5 text-emerald-500" /> نسبة الحضور لآخر أيام الدوام
                 </h3>
-                <span className="text-xs bg-emerald-50 text-emerald-600 px-3 py-1 rounded-xl font-bold flex items-center gap-1">
-                  <CheckCircle className="w-3.5 h-3.5" /> معدل مرتفع
-                </span>
+                <AttendanceBadge rate={avgAttendance} />
               </div>
               <div className="h-64 w-full">
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={attendanceData}>
-                    <XAxis dataKey="day" stroke="#9ca3af" fontSize={12} />
-                    <YAxis stroke="#9ca3af" fontSize={12} domain={[0, 100]} />
-                    <Tooltip contentStyle={{ backgroundColor: '#111827', borderRadius: '1rem', color: '#fff', border: 'none' }} />
-                    <Bar dataKey="attendance" fill="#10b981" radius={[10, 10, 0, 0]} />
-                  </BarChart>
-                </ResponsiveContainer>
+                <AttendanceChart data={attendanceData} />
               </div>
             </div>
 
@@ -104,30 +82,12 @@ export default function AdminDashboard() {
             <div className="bg-white p-6 rounded-3xl shadow-sm border border-gray-100 flex flex-col justify-between">
               <div className="flex items-center justify-between mb-4">
                 <h3 className="text-lg font-black text-gray-900 flex items-center gap-2">
-                  <BookOpen className="w-5 h-5 text-blue-500" /> توزيع الأساتذة حسب المواد والمدراء
+                  <BookOpen className="w-5 h-5 text-blue-500" /> عدد المعلمين حسب المادة
                 </h3>
-                <span className="text-xs bg-blue-50 text-blue-600 px-3 py-1 rounded-xl font-bold">تمثيل دائري</span>
+                <span className="text-xs bg-blue-50 text-blue-600 px-3 py-1 rounded-xl font-bold">{teachersList.length} معلم</span>
               </div>
               <div className="h-64 w-full">
-                <ResponsiveContainer width="100%" height="100%">
-                  <PieChart>
-                    <Pie
-                      data={pieChartData}
-                      cx="50%"
-                      cy="50%"
-                      innerRadius={55}
-                      outerRadius={85}
-                      paddingAngle={4}
-                      dataKey="value"
-                      label={({ name, percent }) => `${name} (${(percent * 100).toFixed(0)}%)`}
-                    >
-                      {pieChartData.map((entry, index) => (
-                        <Cell key={`cell-${index}`} fill={entry.color} />
-                      ))}
-                    </Pie>
-                    <Tooltip contentStyle={{ backgroundColor: '#111827', borderRadius: '1rem', color: '#fff', border: 'none' }} />
-                  </PieChart>
-                </ResponsiveContainer>
+                <TeachersBySubjectChart teachers={teachersList} />
               </div>
             </div>
 

@@ -4,6 +4,7 @@ import { useSchoolUsers } from './useSchoolUsers';
 import { useSchoolCollection } from './useSchoolCollection';
 import { setSchoolDoc, logActivity } from '../services/schoolData';
 import { todayISO, attendanceDocId } from '../services/attendance';
+import { sortClasses } from '../services/classes';
 
 /** رصد حضور صف معيّن في يوم معيّن (يستخدمه المعلم) */
 export function useClassAttendance() {
@@ -14,7 +15,7 @@ export function useClassAttendance() {
   // الصفوف المتاحة = صفوف الطلاب المسجلين بالمدرسة
   const classes = useMemo(() => {
     const set = new Set(users.filter((u) => u.raw.role === 'student' && u.raw.class).map((u) => u.raw.class));
-    return [...set].sort();
+    return sortClasses([...set]);
   }, [users]);
 
   const [pickedClass, setPickedClass] = useState('');

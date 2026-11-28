@@ -1,5 +1,24 @@
 import React from 'react';
 import { X } from 'lucide-react';
+import { ALL_CLASSES, SUBJECTS } from '../services/classes';
+
+// قائمة اختيار الصف (للطالب) أو المادة (للمعلم) من القوائم الموحدة
+function DeptSelect({ role, value, onChange }) {
+  const options = role === 'معلم' ? SUBJECTS : ALL_CLASSES;
+  // قيمة قديمة غير موجودة بالقائمة تبقى ظاهرة حتى لا تضيع
+  const list = value && !options.includes(value) ? [value, ...options] : options;
+  return (
+    <select
+      required
+      value={value || ''}
+      onChange={(e) => onChange(e.target.value)}
+      className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-2.5 text-sm font-bold outline-none"
+    >
+      <option value="" disabled>{role === 'معلم' ? 'اختر المادة' : 'اختر الصف'}</option>
+      {list.map((o) => <option key={o} value={o}>{o}</option>)}
+    </select>
+  );
+}
 
 // نوافذ إضافة وتعديل مستخدم (مشتركة بين لوحة الإدارة وإدارة المستخدمين)
 export default function UserFormModals({
@@ -80,7 +99,7 @@ export default function UserFormModals({
                   <label className="block text-xs font-bold text-gray-700 mb-1">الدور</label>
                   <select
                     value={newUser.role}
-                    onChange={(e) => setNewUser({...newUser, role: e.target.value})}
+                    onChange={(e) => setNewUser({ ...newUser, role: e.target.value, department: '' })}
                     className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-2.5 text-sm font-bold outline-none"
                   >
                     <option value="طالب">طالب</option>
@@ -90,12 +109,10 @@ export default function UserFormModals({
 
                 <div>
                   <label className="block text-xs font-bold text-gray-700 mb-1">{newUser.role === 'معلم' ? 'المادة' : 'الصف'}</label>
-                  <input
-                    type="text"
+                  <DeptSelect
+                    role={newUser.role}
                     value={newUser.department}
-                    onChange={(e) => setNewUser({...newUser, department: e.target.value})}
-                    className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-2.5 text-sm font-bold outline-none"
-                    placeholder={newUser.role === 'معلم' ? 'مثال: الرياضيات' : 'مثال: الصف الثامن (أ)'}
+                    onChange={(v) => setNewUser({ ...newUser, department: v })}
                   />
                 </div>
               </div>
@@ -163,7 +180,7 @@ export default function UserFormModals({
                   <label className="block text-xs font-bold text-gray-700 mb-1">الدور</label>
                   <select
                     value={currentUser.role}
-                    onChange={(e) => setCurrentUser({...currentUser, role: e.target.value})}
+                    onChange={(e) => setCurrentUser({ ...currentUser, role: e.target.value, department: '' })}
                     className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-2.5 text-sm font-bold outline-none"
                   >
                     <option value="طالب">طالب</option>
@@ -172,12 +189,11 @@ export default function UserFormModals({
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-gray-700 mb-1">المادة / القسم</label>
-                  <input
-                    type="text"
-                    value={currentUser.department}
-                    onChange={(e) => setCurrentUser({...currentUser, department: e.target.value})}
-                    className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-2.5 text-sm font-bold outline-none"
+                  <label className="block text-xs font-bold text-gray-700 mb-1">{currentUser.role === 'معلم' ? 'المادة' : 'الصف'}</label>
+                  <DeptSelect
+                    role={currentUser.role}
+                    value={currentUser.department === '-' ? '' : currentUser.department}
+                    onChange={(v) => setCurrentUser({ ...currentUser, department: v })}
                   />
                 </div>
               </div>

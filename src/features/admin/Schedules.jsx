@@ -5,39 +5,16 @@ import Navbar from '../../components/Navbar';
 import { useSchoolCollection } from '../../hooks/useSchoolCollection';
 import { useSchoolUsers } from '../../hooks/useSchoolUsers';
 import { addSchoolDoc, deleteSchoolDoc, logActivity } from '../../services/schoolData';
+import { ALL_CLASSES, SUBJECTS } from '../../services/classes';
+
+// الصفوف والمواد من المصدر الموحد
+const allClasses = ALL_CLASSES;
+const subjectsList = SUBJECTS;
 
 export default function Schedules() {
-  // توليد قائمة الصفوف والشعب من الأول إلى التاسع (شعبتين أ و ب)
-  const gradesList = [];
-  for (let i = 1; i <= 9; i++) {
-    gradesList.push(`الصف التاسع ${i === 1 ? 'الأول' : i === 2 ? 'الثاني' : i === 3 ? 'الثالث' : i === 4 ? 'الرابع' : i === 5 ? 'الخامس' : i === 6 ? 'السادس' : i === 7 ? 'السابع' : i === 8 ? 'الثامن' : 'التاسع'} (أ)`);
-    gradesList.push(`الصف التاسع ${i === 1 ? 'الأول' : i === 2 ? 'الثاني' : i === 3 ? 'الثالث' : i === 4 ? 'الرابع' : i === 5 ? 'الخامس' : i === 6 ? 'السادس' : i === 7 ? 'السابع' : i === 8 ? 'الثامن' : 'التاسع'} (ب)`);
-  }
-
-  // تصحيح تسميات الصفوف لتكون دقيقة (من الأول إلى التاسع بشعبتين أ و ب)
-  const arabicGrades = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس', 'السابع', 'الثامن', 'التاسع'];
-  const allClasses = [];
-  arabicGrades.forEach(grade => {
-    allClasses.push(`الصف ${grade} (أ)`);
-    allClasses.push(`الصف ${grade} (ب)`);
-  });
-
   const [selectedClass, setSelectedClass] = useState(allClasses[0]);
   const [activeDay, setActiveDay] = useState('الأحد');
   const [isModalOpen, setIsModalOpen] = useState(false);
-
-  // قائمة المواد المطلوبة
-  const subjectsList = [
-    'لغة عربية',
-    'رياضيات',
-    'علوم',
-    'لغة إنجليزية',
-    'لغة تركية',
-    'ديانة',
-    'تربية رياضة',
-    'موسيقى',
-    'رسم'
-  ];
 
   // الحصص من Firestore: schools/{schoolId}/schedules
   const { data: schedulesData, loading, schoolId } = useSchoolCollection('schedules');

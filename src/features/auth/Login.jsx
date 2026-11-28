@@ -21,7 +21,18 @@ export default function Login() {
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const navigate = useNavigate();
-  const { login } = useAuth();
+  const { login, resetPassword } = useAuth();
+  const [info, setInfo] = useState('');
+
+  const handleForgot = async () => {
+    setError('');
+    setInfo('');
+    if (!email.trim()) return setError('اكتب بريدك الإلكتروني أولاً ثم اضغط "نسيت كلمة السر"');
+    const result = await resetPassword(email);
+    // نفس الرسالة سواء الإيميل مسجل أو لا، حتى ما نكشف الحسابات الموجودة
+    if (result.success) setInfo('إذا كان البريد مسجلاً، ستصلك رسالة لإعادة تعيين كلمة السر خلال دقائق.');
+    else setError(result.message);
+  };
 
   const handleLogin = async (e) => {
     e.preventDefault();
@@ -149,6 +160,22 @@ export default function Login() {
               </div>
             </div>
 
+            <div className="flex justify-start -mt-2">
+              <button
+                type="button"
+                onClick={handleForgot}
+                className="text-xs font-bold text-blue-600 hover:text-blue-800 hover:underline"
+              >
+                نسيت كلمة السر؟
+              </button>
+            </div>
+
+            {info && (
+              <div className="bg-emerald-50 border border-emerald-100 p-3.5 rounded-2xl text-sm text-emerald-700 font-semibold">
+                {info}
+              </div>
+            )}
+
             {error && (
               <div className="bg-red-50 border border-red-100 p-3.5 rounded-2xl text-sm text-red-700 font-semibold">
                 {error}
@@ -165,6 +192,31 @@ export default function Login() {
               <ArrowRight className="w-4 h-4 rotate-180 group-hover:-translate-x-1 transition-transform" />
             </button>
           </form>
+
+          {/* الوضع التجريبي فقط: حسابات جاهزة للدخول بضغطة */}
+          {import.meta.env.MODE === 'demo' && (
+            <div className="mt-6 bg-amber-50 border border-amber-200 rounded-2xl p-4 space-y-2">
+              <div className="text-xs font-black text-amber-800">وضع تجريبي: بيانات وهمية (كلمة السر لكل الحسابات: demo123)</div>
+              <div className="grid grid-cols-2 gap-2">
+                {[
+                  ['مدير التطبيق', 'super@demo.com'],
+                  ['مدير المدرسة', 'admin@demo.com'],
+                  ['مدرس', 'teacher@demo.com'],
+                  ['طالب', 'student@demo.com'],
+                ].map(([label, mail]) => (
+                  <button
+                    key={mail}
+                    type="button"
+                    onClick={() => { setEmail(mail); setPassword('demo123'); }}
+                    className="text-right bg-white hover:bg-amber-100 border border-amber-200 rounded-xl px-3 py-2 transition-colors cursor-pointer"
+                  >
+                    <div className="text-xs font-black text-gray-900">{label}</div>
+                    <div className="text-[10px] text-gray-500" dir="ltr">{mail}</div>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
 
         </motion.div>
       </div>

@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
-import { onAuthStateChanged, signInWithEmailAndPassword, signOut } from 'firebase/auth';
+import { onAuthStateChanged, signInWithEmailAndPassword, signOut, sendPasswordResetEmail } from 'firebase/auth';
 import { doc, getDoc } from 'firebase/firestore';
 import { auth, db } from '../lib/firebase';
 import { getUserProfile, ROLES } from '../services/users';
@@ -12,6 +12,8 @@ const ERRORS = {
   'auth/wrong-password': 'البريد الإلكتروني أو كلمة المرور غير صحيحة',
   'auth/too-many-requests': 'محاولات كثيرة، حاول لاحقاً',
   'auth/network-request-failed': 'تعذر الاتصال بالإنترنت',
+  'auth/invalid-email': 'البريد الإلكتروني غير صالح',
+  'auth/missing-email': 'اكتب بريدك الإلكتروني أولاً',
 };
 
 // يتحقق إن الحساب له ملف وفعّال، وإن مدرسته موجودة وفعّالة
@@ -70,8 +72,18 @@ export const AuthProvider = ({ children }) => {
 
   const logout = () => signOut(auth);
 
+  // يرسل رابط إعادة تعيين كلمة السر على الإيميل
+  const resetPassword = async (email) => {
+    try {
+      await sendPasswordResetEmail(auth, email.trim());
+      return { success: true };
+    } catch (err) {
+      return { success: false, message: ERRORS[err.code] || err.message };
+    }
+  };
+
   return (
-    <AuthContext.Provider value={{ user, school, schoolId: user?.schoolId ?? null, loading, login, logout }}>
+    <AuthContext.Provider value={{ user, school, schoolId: user?.schoolId ?? null, loading, login, logout, resetPassword }}>
       {children}
     </AuthContext.Provider>
   );

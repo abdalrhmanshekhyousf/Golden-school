@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { BookOpen, Plus, Search, Edit2, Trash2, X, Users, Clock, CheckCircle2, Layers } from 'lucide-react';
 import Sidebar from '../../components/Sidbar';
 import Navbar from '../../components/Navbar';
+import { GRADE_LEVELS } from '../../services/classes';
 import { useSchoolCollection } from '../../hooks/useSchoolCollection';
 import { addSchoolDoc, updateSchoolDoc, deleteSchoolDoc } from '../../services/schoolData';
 
@@ -20,7 +21,7 @@ export default function CoursesDashboard() {
   const [newCourse, setNewCourse] = useState({
     name: '',
     code: '',
-    grade: 'الصف الأول الثانوي',
+    grade: GRADE_LEVELS[0],
     teacher: '',
     studentsCount: '',
     hours: '',
@@ -36,7 +37,7 @@ export default function CoursesDashboard() {
         studentsCount: Number(newCourse.studentsCount) || 0
       });
       setIsAddModalOpen(false);
-      setNewCourse({ name: '', code: '', grade: 'الصف الأول الثانوي', teacher: '', studentsCount: '', hours: '', status: 'متاح' });
+      setNewCourse({ name: '', code: '', grade: GRADE_LEVELS[0], teacher: '', studentsCount: '', hours: '', status: 'متاح' });
     } catch (err) {
       alert('تعذر حفظ المقرر: ' + err.message);
     }
@@ -158,7 +159,7 @@ export default function CoursesDashboard() {
             </div>
 
             <div className="flex items-center gap-2 w-full md:w-auto overflow-x-auto pb-2 md:pb-0">
-              {['الكل', 'الصف الأول الثانوي', 'الصف الثاني الثانوي', 'الصف الثالث الثانوي'].map((grade) => (
+              {['الكل', ...GRADE_LEVELS].map((grade) => (
                 <button
                   key={grade}
                   onClick={() => setSelectedGrade(grade)}
@@ -301,9 +302,7 @@ export default function CoursesDashboard() {
                     onChange={(e) => setNewCourse({...newCourse, grade: e.target.value})}
                     className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-2.5 text-sm font-bold outline-none cursor-pointer"
                   >
-                    <option value="الصف الأول الثانوي">الصف الأول الثانوي</option>
-                    <option value="الصف الثاني الثانوي">الصف الثاني الثانوي</option>
-                    <option value="الصف الثالث الثانوي">الصف الثالث الثانوي</option>
+                    {GRADE_LEVELS.map((g) => <option key={g} value={g}>{g}</option>)}
                   </select>
                 </div>
               </div>
@@ -411,9 +410,7 @@ export default function CoursesDashboard() {
                     onChange={(e) => setCurrentCourse({...currentCourse, grade: e.target.value})}
                     className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-2.5 text-sm font-bold outline-none cursor-pointer"
                   >
-                    <option value="الصف الأول الثانوي">الصف الأول الثانوي</option>
-                    <option value="الصف الثاني الثانوي">الصف الثاني الثانوي</option>
-                    <option value="الصف الثالث الثانوي">الصف الثالث الثانوي</option>
+                    {GRADE_LEVELS.map((g) => <option key={g} value={g}>{g}</option>)}
                   </select>
                 </div>
               </div>
