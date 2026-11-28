@@ -1,5 +1,7 @@
 import React from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
+import AnimatedLogo from './AnimatedLogo';
 import {
   LayoutDashboard,
   Users,
@@ -8,16 +10,22 @@ import {
   CheckSquare,
   FileText,
   LogOut,
-  GraduationCap,
   Award
 } from 'lucide-react';
 
 export default function Sidebar() {
   const location = useLocation();
+  const navigate = useNavigate();
+  const { user, school, logout } = useAuth();
+
+  const handleLogout = async () => {
+    await logout();
+    navigate('/login', { replace: true });
+  };
  
   // التحقق من الدور بناءً على المسار الحالي
-  const isTeacherRoute = location.pathname.startsWith('/teacher');
-  const isStudentRoute = location.pathname.startsWith('/student');
+  const isTeacherRoute = user?.role === 'teacher';
+  const isStudentRoute = user?.role === 'student';
 
   // قوائم الروابط الخاصة بالإدارة
   const adminMenuItems = [
@@ -61,12 +69,10 @@ export default function Sidebar() {
        
         {/* الشعار واسم المنصة */}
         <div className="flex items-center gap-3 px-2">
-          <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-blue-500 to-indigo-500 flex items-center justify-center shadow-lg shadow-blue-500/20">
-            <GraduationCap className="w-6 h-6 text-white" />
-          </div>
+          <AnimatedLogo size={40} />
           <div>
             <span className="text-lg font-black tracking-wider bg-gradient-to-r from-white to-blue-200 bg-clip-text text-transparent block">
-              Golden School
+              {school?.name || 'Golden School'}
             </span>
             <span className="text-[10px] text-gray-400 font-semibold block">
               {getRoleTitle()}
@@ -86,7 +92,7 @@ export default function Sidebar() {
                 className={`flex items-center gap-3 px-4 py-3.5 rounded-2xl text-xs font-bold transition-all ${
                   isActive
                     ? 'bg-blue-600 text-white shadow-lg shadow-blue-600/25'
-                    : 'text-gray-400 hover:text-white hover:bg-gray-900/60'
+                    : 'text-gray-400 hover:text-white hover:bg-gray-900/60 hover:-translate-x-1'
                 }`}
               >
                 <Icon className="w-4 h-4" />
@@ -99,13 +105,14 @@ export default function Sidebar() {
 
       {/* زر تسجيل الخروج في أسفل السايدبار */}
       <div className="pt-4 border-t border-gray-900">
-        <Link
-          to="/login"
-          className="flex items-center gap-3 px-4 py-3.5 rounded-2xl text-xs font-bold text-red-400 hover:bg-red-500/10 transition-all"
+        <button
+          type="button"
+          onClick={handleLogout}
+          className="w-full cursor-pointer flex items-center gap-3 px-4 py-3.5 rounded-2xl text-xs font-bold text-red-400 hover:bg-red-500/10 transition-all"
         >
           <LogOut className="w-4 h-4" />
           <span>تسجيل الخروج</span>
-        </Link>
+        </button>
       </div>
     </aside>
   );

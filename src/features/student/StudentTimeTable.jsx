@@ -1,67 +1,40 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
+import { useAuth } from '../../context/AuthContext';
+import { useSchoolCollection } from '../../hooks/useSchoolCollection';
+import { currentSchoolDay, groupScheduleByDay, periodStatus } from '../../services/schedule';
 import {
   Calendar as CalendarIcon,
   Clock,
-  BookOpen,
   User,
-  Sparkles,
-  CheckCircle2,
-  ChevronLeft,
-  ChevronRight,
   MapPin
 } from 'lucide-react';
 import Sidebar from '../../components/Sidbar';
 import Navbar from '../../components/Navbar';
 
+// أيام الأسبوع المتاحة
+const daysOfWeek = [
+  { id: 'sun', name: 'الأحد' },
+  { id: 'mon', name: 'الإثنين' },
+  { id: 'tue', name: 'الثلاثاء' },
+  { id: 'wed', name: 'الأربعاء' },
+  { id: 'thu', name: 'الخميس' },
+];
+
 export default function StudentTimetable() {
-  // أيام الأسبوع المتاحة
-  const daysOfWeek = [
-    { id: 'sun', name: 'الأحد' },
-    { id: 'mon', name: 'الإثنين' },
-    { id: 'tue', name: 'الثلاثاء' },
-    { id: 'wed', name: 'الأربعاء' },
-    { id: 'thu', name: 'الخميس' },
-  ];
+  const { user } = useAuth();
+  const [activeDay, setActiveDay] = useState(
+    () => daysOfWeek.find((d) => d.name === currentSchoolDay())?.id || 'sun',
+  );
 
-  const [activeDay, setActiveDay] = useState('sun');
-
-  // جدول الحصص الأسبوعي لكل يوم
-  const timetableData = {
-    sun: [
-      { period: 'الحصة الأولى', time: '08:00 - 08:45', subject: 'رياضيات (جبر)', teacher: 'أ. سامر الأحمد', room: 'قاعة 201', status: 'منتهية' },
-      { period: 'الحصة الثانية', time: '08:50 - 09:35', subject: 'لغة عربية (قواعد)', teacher: 'أ. فاطمة حسن', room: 'قاعة 201', status: 'منتهية' },
-      { period: 'الحصة الثالثة', time: '09:55 - 10:40', subject: 'علوم وحياة', teacher: 'أ. محمد ديب', room: 'المختبر العلمي', status: 'جارية حالياً' },
-      { period: 'الحصة الرابعة', time: '10:45 - 11:30', subject: 'لغة إنجليزية', teacher: 'أ. ريم خضور', room: 'قاعة 201', status: 'قادمة' },
-      { period: 'الحصة الخامسة', time: '11:45 - 12:30', subject: 'تربية إسلامية', teacher: 'أ. أحمد الشيخ', room: 'قاعة 201', status: 'قادمة' },
-    ],
-    mon: [
-      { period: 'الحصة الأولى', time: '08:00 - 08:45', subject: 'حاسوب وتكنولوجيا', teacher: 'أ. عبد الرحمن', room: 'مختبر الحاسوب', status: 'قادمة' },
-      { period: 'الحصة الثانية', time: '08:50 - 09:35', subject: 'رياضيات (هندسة)', teacher: 'أ. سامر الأحمد', room: 'قاعة 201', status: 'قادمة' },
-      { period: 'الحصة الثالثة', time: '09:55 - 10:40', subject: 'تاريخ', teacher: 'أ. مروان سليمان', room: 'قاعة 201', status: 'قادمة' },
-      { period: 'الحصة الرابعة', time: '10:45 - 11:30', subject: 'جغرافيا', teacher: 'أ. نادين علي', room: 'قاعة 201', status: 'قادمة' },
-      { period: 'الحصة الخامسة', time: '11:45 - 12:30', subject: 'فنون بصرية', teacher: 'أ. ليلى مراد', room: 'مرسم المدرسة', status: 'قادمة' },
-    ],
-    tue: [
-      { period: 'الحصة الأولى', time: '08:00 - 08:45', subject: 'لغة إنجليزية', teacher: 'أ. ريم خضور', room: 'قاعة 201', status: 'قادمة' },
-      { period: 'الحصة الثانية', time: '08:50 - 09:35', subject: 'علوم وفيزياء', teacher: 'أ. محمد ديب', room: 'المختبر العلمي', status: 'قادمة' },
-      { period: 'الحصة الثالثة', time: '09:55 - 10:40', subject: 'رياضيات عامة', teacher: 'أ. سامر الأحمد', room: 'قاعة 201', status: 'قادمة' },
-      { period: 'الحصة الرابعة', time: '10:45 - 11:30', subject: 'تربية رياضية', teacher: 'كابتن رامي', room: 'الملاعب الرياضية', status: 'قادمة' },
-      { period: 'الحصة الخامسة', time: '11:45 - 12:30', subject: 'لغة عربية (أدب)', teacher: 'أ. فاطمة حسن', room: 'قاعة 201', status: 'قادمة' },
-    ],
-    wed: [
-      { period: 'الحصة الأولى', time: '08:00 - 08:45', subject: 'تربية وطنية', teacher: 'أ. مروان سليمان', room: 'قاعة 201', status: 'قادمة' },
-      { period: 'الحصة الثانية', time: '08:50 - 09:35', subject: 'حاسوب (تطبيقات الويب)', teacher: 'أ. عبد الرحمن', room: 'مختبر الحاسوب', status: 'قادمة' },
-      { period: 'الحصة الثالثة', time: '09:55 - 10:40', subject: 'رياضيات (جبر وتفاضل)', teacher: 'أ. سامر الأحمد', room: 'قاعة 201', status: 'قادمة' },
-      { period: 'الحصة الرابعة', time: '10:45 - 11:30', subject: 'لغة إنجليزية', teacher: 'أ. ريم خضور', room: 'قاعة 201', status: 'قادمة' },
-      { period: 'الحصة الخامسة', time: '11:45 - 12:30', subject: 'صحة ومצאمة', teacher: 'أ. نادين علي', room: 'قاعة 201', status: 'قادمة' },
-    ],
-    thu: [
-      { period: 'الحصة الأولى', time: '08:00 - 08:45', subject: 'علوم وكيمياء', teacher: 'أ. محمد ديب', room: 'المختبر العلمي', status: 'قادمة' },
-      { period: 'الحصة الثانية', time: '08:50 - 09:35', subject: 'رياضيات (اختبار أسبوعي)', teacher: 'أ. سامر الأحمد', room: 'قاعة 201', status: 'قادمة' },
-      { period: 'الحصة الثالثة', time: '09:55 - 10:40', subject: 'لغة عربية', teacher: 'أ. فاطمة حسن', room: 'قاعة 201', status: 'قادمة' },
-      { period: 'الحصة الرابعة', time: '10:45 - 11:30', subject: 'أنشطة لاصفية ومسابقات', teacher: 'إدارة المدرسة', room: 'مسرح المدرسة', status: 'قادمة' },
-    ],
-  };
+  // جدول صف الطالب من Firestore (يضعه مدير المدرسة)
+  const { data: schedules } = useSchoolCollection('schedules', { field: 'className', value: user?.class });
+  const timetableData = useMemo(() => {
+    const byDay = groupScheduleByDay(schedules.filter((s) => s.className === user.class));
+    return Object.fromEntries(daysOfWeek.map((d) => [
+      d.id,
+      byDay[d.name].map((p) => ({ ...p, status: periodStatus(d.name, p.time) })),
+    ]));
+  }, [schedules, user.class]);
 
   const currentDaySchedule = timetableData[activeDay] || [];
 

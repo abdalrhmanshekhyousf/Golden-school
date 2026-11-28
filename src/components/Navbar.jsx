@@ -1,14 +1,27 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { Bell, Search, User, CheckCircle2, Megaphone, Trash2, Globe } from 'lucide-react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
+import { useAuth } from '../context/AuthContext';
+import { useSchoolCollection } from '../hooks/useSchoolCollection';
+import { timeAgo, byNewest } from '../services/schoolData';
+import { isForUser, loadNotifState, saveNotifState } from '../services/notifications';
+import { ROLE_LABELS } from '../services/users';
+import { Bell, Search, Megaphone, Globe } from 'lucide-react';
 
 export default function Navbar() {
-  const [notifications, setNotifications] = useState(() => {
-    const saved = localStorage.getItem('school_global_notifications');
-    return saved ? JSON.parse(saved) : [
-      { id: 1, title: 'إعلان إداري هام', message: 'تبدأ الامتحانات الشهرية المنتصف القادم، يرجى الاستعداد.', sender: 'الإدارة المدرسية', time: 'منذ ساعتين', read: false },
-      { id: 2, title: 'واجب جديد في الرياضيات', message: 'تم إدراج وظيفة الجبر رقم (3)، يرجى تسليمها في الموعد المحدد.', sender: 'أ. سامر الأحمد', time: 'منذ 5 ساعات', read: false }
-    ];
-  });
+  const { user } = useAuth();
+  const { data: notifDocs } = useSchoolCollection('notifications');
+  const [notifState, setNotifState] = useState(() => loadNotifState(user?.id));
+
+  useEffect(() => {
+    if (user?.id) saveNotifState(user.id, notifState);
+  }, [user?.id, notifState]);
+
+  // إشعارات المدرسة الموجّهة لهذا المستخدم من Firestore
+  const notifications = useMemo(() => [...notifDocs]
+    .filter((n) => isForUser(n, user))
+    .filter((n) => (n.createdAt?.seconds || Infinity) * 1000 > notifState.clearedAt)
+    .sort(byNewest)
+    .map((n) => ({ ...n, time: timeAgo(n.createdAt), read: notifState.read.includes(n.id) })),
+  [notifDocs, user, notifState]);
 
   const [showDropdown, setShowDropdown] = useState(false);
   const dropdownRef = useRef(null);
@@ -30,10 +43,6 @@ export default function Navbar() {
     setCurrentLang(prev => (prev === 'ar' ? 'en' : 'ar'));
   };
 
-  // تحديث التخزين المحلي للإشعارات
-  useEffect(() => {
-    localStorage.setItem('school_global_notifications', JSON.stringify(notifications));
-  }, [notifications]);
 
   // إغلاق القائمة عند النقر خارجها
   useEffect(() => {
@@ -49,12 +58,11 @@ export default function Navbar() {
   const unreadCount = notifications.filter(n => !n.read).length;
 
   const handleMarkAllAsRead = () => {
-    const updated = notifications.map(n => ({ ...n, read: true }));
-    setNotifications(updated);
+    setNotifState((st) => ({ ...st, read: [...new Set([...st.read, ...notifications.map((n) => n.id)])] }));
   };
 
   const handleClearNotifications = () => {
-    setNotifications([]);
+    setNotifState({ read: [], clearedAt: Date.now() });
   };
 
   return (
@@ -159,11 +167,11 @@ export default function Navbar() {
         {/* معلومات المستخدم المصغرة */}
         <div className="flex items-center gap-3 bg-gray-50 border border-gray-200/60 px-4 py-2 rounded-2xl">
           <div className="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center font-black text-xs shadow-sm">
-            ع.ش
+            {(user?.name || '?').replace(/^(أ|د)\.\s*/, '').charAt(0)}
           </div>
           <div className="hidden sm:block text-right">
-            <span className="block text-xs font-black text-gray-900">عبد الرحمن شيخ يوسف</span>
-            <span className="text-[10px] text-gray-500 font-bold">{currentLang === 'ar' ? 'طالب - تقنيات حاسوب' : 'Computer Tech Student'}</span>
+            <span className="block text-xs font-black text-gray-900">{user?.name}</span>
+            <span className="text-[10px] text-gray-500 font-bold">{ROLE_LABELS[user?.role]}{user?.class ? ` - ${user.class}` : user?.subject ? ` - ${user.subject}` : ''}</span>
           </div>
         </div>
 

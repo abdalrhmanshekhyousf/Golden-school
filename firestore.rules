@@ -1,0 +1,75 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------- دوال مساعدة ----------
+    function signedIn() { return request.auth != null; }
+    function me() { return get(/databases/$(database)/documents/users/$(request.auth.uid)).data; }
+    function hasProfile() { return signedIn() && exists(/databases/$(database)/documents/users/$(request.auth.uid)); }
+    function active() { return hasProfile() && me().status != 'disabled'; }
+    function isSuper() { return active() && me().role == 'superadmin'; }
+    function inSchool(schoolId) { return active() && me().schoolId == schoolId; }
+    function isSchoolAdmin(schoolId) { return inSchool(schoolId) && me().role == 'admin'; }
+    function isTeacher(schoolId) { return inSchool(schoolId) && me().role == 'teacher'; }
+    function isStudent(schoolId) { return inSchool(schoolId) && me().role == 'student'; }
+
+    // ---------- المستخدمين ----------
+    match /users/{uid} {
+      allow read: if isSuper()
+                  || (signedIn() && request.auth.uid == uid)
+                  || inSchool(resource.data.schoolId);
+
+      // المدير العام ينشئ أي حساب، مدير المدرسة ينشئ مدرسين وطلاب لمدرسته فقط
+      allow create: if isSuper()
+                    || (isSchoolAdmin(request.resource.data.schoolId)
+                        && request.resource.data.role in ['teacher', 'student']);
+
+      allow update: if isSuper()
+                    || (isSchoolAdmin(resource.data.schoolId)
+                        && resource.data.role in ['teacher', 'student']
+                        && request.resource.data.role in ['teacher', 'student']
+                        && request.resource.data.schoolId == resource.data.schoolId)
+                    // المستخدم يعدل بياناته الشخصية فقط بدون الدور/المدرسة/الحالة
+                    || (signedIn() && request.auth.uid == uid
+                        && !request.resource.data.diff(resource.data).affectedKeys()
+                             .hasAny(['role', 'schoolId', 'status', 'email']));
+
+      allow delete: if isSuper()
+                    || (isSchoolAdmin(resource.data.schoolId) && resource.data.role in ['teacher', 'student']);
+    }
+
+    // ---------- المدارس ----------
+    match /schools/{schoolId} {
+      allow read: if isSuper() || inSchool(schoolId);
+      allow write: if isSuper();
+
+      // بيانات المدرسة الداخلية
+      match /{collection}/{docId} {
+        // المدير والمدرس يقرؤون كل بيانات مدرستهم.
+        // الطالب: البيانات العامة (المقررات، الجداول، الواجبات، الإشعارات)
+        // + علاماته وتسليماته وحضوره هو فقط.
+        allow read: if isSuper()
+                    || (inSchool(schoolId) && me().role in ['admin', 'teacher'])
+                    || (isStudent(schoolId)
+                        && (collection in ['courses', 'schedules', 'assignments', 'notifications']
+                            || (collection in ['grades', 'submissions', 'attendance']
+                                && resource.data.studentId == request.auth.uid)));
+
+        allow write: if isSuper()
+                     || isSchoolAdmin(schoolId)
+                     || (isTeacher(schoolId)
+                         && collection in ['attendance', 'grades', 'assignments', 'submissions', 'activities', 'notifications']);
+
+        // الطالب يسلّم حله فقط: لا يستطيع وضع علامة أو ملاحظة لنفسه
+        allow create: if isStudent(schoolId) && collection == 'submissions'
+                      && request.resource.data.studentId == request.auth.uid
+                      && request.resource.data.get('grade', null) == null
+                      && request.resource.data.get('feedback', '') == '';
+        allow update: if isStudent(schoolId) && collection == 'submissions'
+                      && resource.data.studentId == request.auth.uid
+                      && request.resource.data.studentId == request.auth.uid
+                      && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['grade', 'feedback', 'studentId', 'assignmentId']);
+      }
+    }
+  }
+}

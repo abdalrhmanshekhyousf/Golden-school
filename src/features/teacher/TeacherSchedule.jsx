@@ -1,12 +1,13 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
+import { useAuth } from '../../context/AuthContext';
+import { useSchoolCollection } from '../../hooks/useSchoolCollection';
+import { SCHOOL_DAYS, currentSchoolDay, groupScheduleByDay } from '../../services/schedule';
 import {
   Calendar,
   Clock,
   MapPin,
   BookOpen,
-  Filter,
   Download,
-  Sparkles,
   CheckCircle,
   AlertCircle
 } from 'lucide-react';
@@ -14,36 +15,18 @@ import Sidebar from '../../components/Sidbar';
 import Navbar from '../../components/Navbar';
 
 export default function TeacherSchedule() {
-  const [selectedDay, setSelectedDay] = useState('الإثنين');
+  const { user } = useAuth();
+  const [selectedDay, setSelectedDay] = useState(currentSchoolDay());
 
   // أيام الأسبوع
-  const days = ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس'];
+  const days = SCHOOL_DAYS;
 
-  // جدول الحصص الأسبوعي للمعلم
-  const weeklySchedule = {
-    'الأحد': [
-      { id: 1, time: '08:30 ص - 09:15 ص', subject: 'رياضيات', className: 'الصف الثامن (أ)', room: 'قاعة 102', type: 'حصة أساسية' },
-      { id: 2, time: '09:30 ص - 10:15 ص', subject: 'جبر وتفاضل', className: 'الصف التاسع (أ)', room: 'قاعة 204', type: 'حصة أساسية' },
-      { id: 3, time: '11:00 ص - 11:45 ص', subject: 'نشاط رياضي', className: 'الصف الثامن (ب)', room: 'المثبت الرئيسي', type: 'نشاط لامنهجي' },
-    ],
-    'الإثنين': [
-      { id: 1, time: '08:30 ص - 09:15 ص', subject: 'رياضيات', className: 'الصف الثامن (أ)', room: 'قاعة 102', type: 'حصة أساسية' },
-      { id: 2, time: '09:30 ص - 10:15 ص', subject: 'رياضيات', className: 'الصف التاسع (ب)', room: 'قاعة 204', type: 'حصة أساسية' },
-      { id: 3, time: '11:00 ص - 11:45 ص', subject: 'جبر وتفاضل', className: 'الصف الثامن (ب)', room: 'قاعة 105', type: 'حصة أساسية' },
-    ],
-    'الثلاثاء': [
-      { id: 1, time: '08:30 ص - 09:15 ص', subject: 'هندسة فراغية', className: 'الصف التاسع (أ)', room: 'قاعة 201', type: 'حصة أساسية' },
-      { id: 2, time: '10:00 ص - 10:45 ص', subject: 'رياضيات', className: 'الصف الثامن (أ)', room: 'قاعة 102', type: 'حصة أساسية' },
-    ],
-    'الأربعاء': [
-      { id: 1, time: '08:30 ص - 09:15 ص', subject: 'رياضيات', className: 'الصف الثامن (ب)', room: 'قاعة 105', type: 'حصة أساسية' },
-      { id: 2, time: '09:30 ص - 10:15 ص', subject: 'مراجعة عامة', className: 'الصف التاسع (ب)', room: 'قاعة 204', type: 'حصة إضافية' },
-    ],
-    'الخميس': [
-      { id: 1, time: '09:00 ص - 09:45 ص', subject: 'اختبار قصير', className: 'الصف الثامن (أ)', room: 'قاعة 102', type: 'اختبار' },
-      { id: 2, time: '10:00 ص - 10:45 ص', subject: 'أنشطة وتطبيقات', className: 'الصف التاسع (أ)', room: 'مختبر الحاسوب', type: 'نشاط' },
-    ]
-  };
+  // جدول الحصص الأسبوعي للمعلم (الحصص التي عيّنه فيها مدير المدرسة)
+  const { data: schedules } = useSchoolCollection('schedules');
+  const weeklySchedule = useMemo(
+    () => groupScheduleByDay(schedules.filter((s) => s.teacherId === user.id)),
+    [schedules, user.id],
+  );
 
   const currentDayClasses = weeklySchedule[selectedDay] || [];
 
@@ -72,7 +55,7 @@ export default function TeacherSchedule() {
 
             <div className="flex items-center gap-3 relative z-10">
               <button
-                onClick={() => alert('تم تنزيل الجدول كملف PDF بنجاح!')}
+                onClick={() => window.print()}
                 className="bg-white/10 hover:bg-white/25 backdrop-blur-md px-5 py-3 rounded-2xl border border-white/20 text-xs font-bold flex items-center gap-2 text-white transition-all cursor-pointer shadow-lg"
               >
                 <Download className="w-4 h-4" /> تحميل الجدول (PDF)

@@ -2,16 +2,12 @@ import React, { useState } from 'react';
 import { BookOpen, Plus, Search, Edit2, Trash2, X, Users, Clock, CheckCircle2, Layers } from 'lucide-react';
 import Sidebar from '../../components/Sidbar';
 import Navbar from '../../components/Navbar';
+import { useSchoolCollection } from '../../hooks/useSchoolCollection';
+import { addSchoolDoc, updateSchoolDoc, deleteSchoolDoc } from '../../services/schoolData';
 
 export default function CoursesDashboard() {
-  // بيانات افتراضية للمقررات التعليمية
-  const [courses, setCourses] = useState([
-    { id: 1, name: 'الرياضيات المتقدمة', code: 'MATH101', grade: 'الصف الأول الثانوي', teacher: 'أ. أحمد محمد', studentsCount: 45, status: 'متاح', hours: '60 ساعة' },
-    { id: 2, name: 'فيزياء الكم والتحريك', code: 'PHY201', grade: 'الصف  التاسع', teacher: 'د. إبراهيم الحافظ', studentsCount: 38, status: 'متاح', hours: '45 ساعة' },
-    { id: 3, name: 'قواعد اللغة العربية والأدب', code: 'ARB102', grade:"الصف السابع", teacher: 'أ. فاطمة الزهراء', studentsCount: 50, status: 'متاح', hours: '50 ساعة' },
-    { id: 4, name: 'أساسيات البرمجة بلغة جافاسكريبت', code: 'CS105', grade: 'الصف الثاني', teacher: 'أ. محمود عبد الله', studentsCount: 40, status: 'قريباً', hours: '40 ساعة' },
-    { id: 5, name: 'الكيمياء العضوية', code: 'CHEM301', grade:"الصف الثامن", teacher: 'د. سناء العلي', studentsCount: 35, status: 'متاح', hours: '55 ساعة' }
-  ]);
+  // المقررات تُقرأ مباشرة من Firestore: schools/{schoolId}/courses
+  const { data: courses, loading, schoolId } = useSchoolCollection('courses');
 
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedGrade, setSelectedGrade] = useState('الكل');
@@ -32,16 +28,18 @@ export default function CoursesDashboard() {
   });
 
   // إضافة مقرر جديد
-  const handleAddCourse = (e) => {
+  const handleAddCourse = async (e) => {
     e.preventDefault();
-    const courseToAdd = {
-      id: Date.now(),
-      ...newCourse,
-      studentsCount: Number(newCourse.studentsCount) || 0
-    };
-    setCourses([courseToAdd, ...courses]);
-    setIsAddModalOpen(false);
-    setNewCourse({ name: '', code: '', grade: 'الصف الأول الثانوي', teacher: '', studentsCount: '', hours: '', status: 'متاح' });
+    try {
+      await addSchoolDoc(schoolId, 'courses', {
+        ...newCourse,
+        studentsCount: Number(newCourse.studentsCount) || 0
+      });
+      setIsAddModalOpen(false);
+      setNewCourse({ name: '', code: '', grade: 'الصف الأول الثانوي', teacher: '', studentsCount: '', hours: '', status: 'متاح' });
+    } catch (err) {
+      alert('تعذر حفظ المقرر: ' + err.message);
+    }
   };
 
   // فتح نافذة التعديل
@@ -51,25 +49,35 @@ export default function CoursesDashboard() {
   };
 
   // حفظ تعديلات المقرر
-  const handleUpdateCourse = (e) => {
+  const handleUpdateCourse = async (e) => {
     e.preventDefault();
-    setCourses(courses.map(c => c.id === currentCourse.id ? currentCourse : c));
-    setIsEditModalOpen(false);
-    setCurrentCourse(null);
+    const { id, createdAt: _createdAt, ...data } = currentCourse;
+    try {
+      await updateSchoolDoc(schoolId, 'courses', id, { ...data, studentsCount: Number(data.studentsCount) || 0 });
+      setIsEditModalOpen(false);
+      setCurrentCourse(null);
+    } catch (err) {
+      alert('تعذر تعديل المقرر: ' + err.message);
+    }
   };
 
   // حذف مقرر
-  const handleDeleteCourse = (id, name) => {
+  const handleDeleteCourse = async (id, name) => {
     if (window.confirm(`هل أنت متأكد من حذف مقرر "${name}"؟`)) {
-      setCourses(courses.filter(c => c.id !== id));
+      try {
+        await deleteSchoolDoc(schoolId, 'courses', id);
+      } catch (err) {
+        alert('تعذر حذف المقرر: ' + err.message);
+      }
     }
   };
 
   // تصفية وبحث المقررات
   const filteredCourses = courses.filter(course => {
-    const matchesSearch = course.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                          course.code.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                          course.teacher.toLowerCase().includes(searchTerm.toLowerCase());
+    const q = searchTerm.toLowerCase();
+    const matchesSearch = (course.name || '').toLowerCase().includes(q) ||
+                          (course.code || '').toLowerCase().includes(q) ||
+                          (course.teacher || '').toLowerCase().includes(q);
     const matchesGrade = selectedGrade === 'الكل' || course.grade === selectedGrade;
     return matchesSearch && matchesGrade;
   });
@@ -237,7 +245,7 @@ export default function CoursesDashboard() {
                   ) : (
                     <tr>
                       <td colSpan="8" className="py-12 text-center text-gray-400 font-bold">
-                        لا توجد مقررات مطابقة لعملية البحث.
+                        {loading ? 'جاري تحميل المقررات...' : 'لا توجد مقررات بعد. أضف أول مقرر.'}
                       </td>
                     </tr>
                   )}

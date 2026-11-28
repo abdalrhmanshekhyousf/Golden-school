@@ -1,95 +1,17 @@
-import React, { useState } from 'react';
-import { Users, UserPlus, Search, Edit2, Trash2, Shield, GraduationCap, Briefcase, X, PieChart as PieIcon } from 'lucide-react';
-import { ResponsiveContainer, PieChart, Pie, Cell, Tooltip, Legend } from 'recharts';
+import React from 'react';
+import { UserPlus, Search, Edit2, Trash2, Shield, GraduationCap, Briefcase } from 'lucide-react';
+import { ResponsiveContainer, PieChart, Pie, Cell, Tooltip } from 'recharts';
 import Sidebar from '../../components/Sidbar';
 import Navbar from '../../components/Navbar';
+import UserFormModals from '../../components/UserFormModals';
+import { useSchoolUsers } from '../../hooks/useSchoolUsers';
 
 export default function UsersManagement() {
-  // توليد البيانات الافتراضية مع تحديد مواد الأساتذة
-  const generateInitialUsers = () => {
-    let list = [
-      { id: 1, name: 'د. إبراهيم الحافظ', email: 'admin@school.com', role: 'مدير', status: 'نشط', department: 'الإدارة العليا' }
-    ];
-
-    const subjects = ['الرياضيات', 'اللغة العربية', 'العلوم', 'اللغة الإنجليزية', 'الدراسات الاجتماعية'];
-
-    for (let i = 1; i <= 40; i++) {
-      const subject = subjects[(i - 1) % subjects.length];
-      list.push({
-        id: i + 1,
-        name: `الأستاذ/ة المعلم ${i}`,
-        email: `teacher${i}@school.com`,
-        role: 'معلم',
-        status: 'نشط',
-        department: subject // استخدام القسم لتخزين المادة الدراسية
-      });
-    }
-
-    for (let i = 1; i <= 500; i++) {
-      list.push({
-        id: i + 41,
-        name: `الطالب محمد/سارة ${i}`,
-        email: `student${i}@school.com`,
-        role: 'طالب',
-        status: 'نشط',
-        department: `الصف الأول (${i % 2 === 0 ? 'أ' : 'ب'})`
-      });
-    }
-
-    return list;
-  };
-
-  const [users, setUsers] = useState(generateInitialUsers);
-  const [searchTerm, setSearchTerm] = useState('');
-  const [roleFilter, setRoleFilter] = useState('الكل');
-
-  // حالات النوافذ المنبثقة
-  const [isAddModalOpen, setIsAddModalOpen] = useState(false);
-  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
-  const [currentUser, setCurrentUser] = useState(null);
-
-  const [newUser, setNewUser] = useState({
-    name: '',
-    email: '',
-    role: 'طالب',
-    department: 'الرياضيات'
-  });
-
-  const handleAddUser = (e) => {
-    e.preventDefault();
-    const item = {
-      id: Date.now(),
-      ...newUser,
-      status: 'نشط'
-    };
-    setUsers([item, ...users]);
-    setIsAddModalOpen(false);
-    setNewUser({ name: '', email: '', role: 'طالب', department: 'الرياضيات' });
-  };
-
-  const openEditModal = (user) => {
-    setCurrentUser(user);
-    setIsEditModalOpen(true);
-  };
-
-  const handleUpdateUser = (e) => {
-    e.preventDefault();
-    setUsers(users.map(u => u.id === currentUser.id ? currentUser : u));
-    setIsEditModalOpen(false);
-    setCurrentUser(null);
-  };
-
-  const handleDeleteUser = (id) => {
-    if (window.confirm('هل أنت متأكد من حذف هذا المستخدم؟')) {
-      setUsers(users.filter(u => u.id !== id));
-    }
-  };
-
-  const filteredUsers = users.filter(user => {
-    const matchesSearch = user.name.toLowerCase().includes(searchTerm.toLowerCase()) || user.email.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesRole = roleFilter === 'الكل' || user.role === roleFilter;
-    return matchesSearch && matchesRole;
-  });
+  const m = useSchoolUsers();
+  const {
+    users, loading, filteredUsers, searchTerm, setSearchTerm, roleFilter, setRoleFilter,
+    openAddModal, openEditModal, handleDeleteUser,
+  } = m;
 
   const totalStudents = users.filter(u => u.role === 'طالب').length;
   const totalTeachers = users.filter(u => u.role === 'معلم').length;
@@ -135,7 +57,7 @@ export default function UsersManagement() {
               <p className="text-gray-300 text-sm">توزيع الإدارة ومعلمي المواد الدراسية (بدون احتساب الطلاب).</p>
             </div>
             <button
-              onClick={() => setIsAddModalOpen(true)}
+              onClick={openAddModal}
               className="bg-amber-500 hover:bg-amber-600 text-gray-950 font-bold px-6 py-3 rounded-2xl transition-all flex items-center gap-2 shadow-lg shrink-0"
             >
               <UserPlus className="w-5 h-5" />
@@ -270,7 +192,7 @@ export default function UsersManagement() {
                         </td>
                         <td className="p-5 text-gray-500 font-normal">{user.department}</td>
                         <td className="p-5">
-                          <span className="text-emerald-600 bg-emerald-50 px-3 py-1 rounded-xl text-xs">
+                          <span className={`px-3 py-1 rounded-xl text-xs ${user.status === 'موقوف' ? 'text-red-600 bg-red-50' : 'text-emerald-600 bg-emerald-50'}`}>
                             {user.status}
                           </span>
                         </td>
@@ -297,7 +219,7 @@ export default function UsersManagement() {
                   ) : (
                     <tr>
                       <td colSpan="6" className="py-12 text-center text-gray-400 font-bold">
-                        لا توجد نتائج مطابقة لعملية البحث.
+                        {loading ? 'جاري تحميل المستخدمين...' : 'لا يوجد مستخدمين بعد.'}
                       </td>
                     </tr>
                   )}
@@ -312,144 +234,7 @@ export default function UsersManagement() {
         </main>
       </div>
 
-      {/* نافذة إضافة مستخدم */}
-      {isAddModalOpen && (
-        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl max-w-lg w-full p-6 space-y-6 shadow-2xl">
-            <div className="flex items-center justify-between border-b pb-4">
-              <h2 className="text-xl font-black text-gray-900">إضافة مستخدم جديد</h2>
-              <button onClick={() => setIsAddModalOpen(false)} className="p-2 text-gray-400 hover:text-gray-600 rounded-xl">
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            <form onSubmit={handleAddUser} className="space-y-4">
-              <div>
-                <label className="block text-xs font-bold text-gray-700 mb-1">اسم المستخدم</label>
-                <input
-                  type="text"
-                  placeholder="الاسم الكامل"
-                  value={newUser.name}
-                  onChange={(e) => setNewUser({...newUser, name: e.target.value})}
-                  className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-2.5 text-sm font-bold outline-none focus:border-amber-500"
-                  required
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-gray-700 mb-1">البريد الإلكتروني</label>
-                <input
-                  type="email"
-                  placeholder="name@school.com"
-                  value={newUser.email}
-                  onChange={(e) => setNewUser({...newUser, email: e.target.value})}
-                  className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-2.5 text-sm font-bold outline-none focus:border-amber-500"
-                  required
-                />
-              </div>
-
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs font-bold text-gray-700 mb-1">الدور</label>
-                  <select
-                    value={newUser.role}
-                    onChange={(e) => setNewUser({...newUser, role: e.target.value})}
-                    className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-2.5 text-sm font-bold outline-none"
-                  >
-                    <option value="طالب">طالب</option>
-                    <option value="معلم">معلم</option>
-                    <option value="مدير">مدير</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold text-gray-700 mb-1">المادة / القسم</label>
-                  <input
-                    type="text"
-                    value={newUser.department}
-                    onChange={(e) => setNewUser({...newUser, department: e.target.value})}
-                    className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-2.5 text-sm font-bold outline-none"
-                    placeholder="مثال: الرياضيات"
-                  />
-                </div>
-              </div>
-
-              <div className="flex items-center justify-end gap-3 pt-4 border-t">
-                <button type="button" onClick={() => setIsAddModalOpen(false)} className="px-5 py-2.5 rounded-xl bg-gray-100 text-gray-700 font-bold text-sm">إلغاء</button>
-                <button type="submit" className="px-5 py-2.5 rounded-xl bg-amber-500 text-gray-950 font-bold text-sm shadow-md">إضافة المستخدم</button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
-
-      {/* نافذة تعديل مستخدم */}
-      {isEditModalOpen && currentUser && (
-        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl max-w-lg w-full p-6 space-y-6 shadow-2xl">
-            <div className="flex items-center justify-between border-b pb-4">
-              <h2 className="text-xl font-black text-gray-900">تعديل بيانات المستخدم</h2>
-              <button onClick={() => setIsEditModalOpen(false)} className="p-2 text-gray-400 hover:text-gray-600 rounded-xl">
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            <form onSubmit={handleUpdateUser} className="space-y-4">
-              <div>
-                <label className="block text-xs font-bold text-gray-700 mb-1">اسم المستخدم</label>
-                <input
-                  type="text"
-                  value={currentUser.name}
-                  onChange={(e) => setCurrentUser({...currentUser, name: e.target.value})}
-                  className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-2.5 text-sm font-bold outline-none focus:border-amber-500"
-                  required
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-gray-700 mb-1">البريد الإلكتروني</label>
-                <input
-                  type="email"
-                  value={currentUser.email}
-                  onChange={(e) => setCurrentUser({...currentUser, email: e.target.value})}
-                  className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-2.5 text-sm font-bold outline-none focus:border-amber-500"
-                  required
-                />
-              </div>
-
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs font-bold text-gray-700 mb-1">الدور</label>
-                  <select
-                    value={currentUser.role}
-                    onChange={(e) => setCurrentUser({...currentUser, role: e.target.value})}
-                    className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-2.5 text-sm font-bold outline-none"
-                  >
-                    <option value="طالب">طالب</option>
-                    <option value="معلم">معلم</option>
-                    <option value="مدير">مدير</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold text-gray-700 mb-1">المادة / القسم</label>
-                  <input
-                    type="text"
-                    value={currentUser.department}
-                    onChange={(e) => setCurrentUser({...currentUser, department: e.target.value})}
-                    className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-2.5 text-sm font-bold outline-none"
-                  />
-                </div>
-              </div>
-
-              <div className="flex items-center justify-end gap-3 pt-4 border-t">
-                <button type="button" onClick={() => setIsEditModalOpen(false)} className="px-5 py-2.5 rounded-xl bg-gray-100 text-gray-700 font-bold text-sm">إلغاء</button>
-                <button type="submit" className="px-5 py-2.5 rounded-xl bg-amber-500 text-gray-950 font-bold text-sm shadow-md">حفظ التغييرات</button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
+      <UserFormModals {...m} />
     </div>
   );
 }

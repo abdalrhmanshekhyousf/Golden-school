@@ -1,7 +1,10 @@
 import React, { useState } from 'react';
-import { Calendar, Clock, BookOpen, User, Plus, X } from 'lucide-react';
+import { Clock, BookOpen, User, Plus, X, Trash2 } from 'lucide-react';
 import Sidebar from '../../components/Sidbar';
 import Navbar from '../../components/Navbar';
+import { useSchoolCollection } from '../../hooks/useSchoolCollection';
+import { useSchoolUsers } from '../../hooks/useSchoolUsers';
+import { addSchoolDoc, deleteSchoolDoc, logActivity } from '../../services/schoolData';
 
 export default function Schedules() {
   // توليد قائمة الصفوف والشعب من الأول إلى التاسع (شعبتين أ و ب)
@@ -36,46 +39,46 @@ export default function Schedules() {
     'رسم'
   ];
 
-  // حالة الجداول الأولية
-  const [schedulesData, setSchedulesData] = useState([
-    { id: 1, className: 'الصف الأول (أ)', day: 'الأحد', period: 'الحصة الأولى', time: '08:00 - 08:45', subject: 'لغة عربية', teacher: 'أ. فاطمة محمود', room: 'قاعة 101' },
-    { id: 2, className: 'الصف الأول (أ)', day: 'الأحد', period: 'الحصة الثانية', time: '08:50 - 09:35', subject: 'رياضيات', teacher: 'أ. أحمد السعيد', room: 'قاعة 101' },
-    { id: 3, className: 'الصف الأول (أ)', day: 'الإثنين', period: 'الحصة الأولى', time: '08:00 - 08:45', subject: 'علوم', teacher: 'أ. سامر حسن', room: 'مختبر العلوم' },
-  ]);
+  // الحصص من Firestore: schools/{schoolId}/schedules
+  const { data: schedulesData, loading, schoolId } = useSchoolCollection('schedules');
+  const { users } = useSchoolUsers();
+  const teachers = users.filter((u) => u.raw.role === 'teacher');
 
   // حقول الحصة الجديدة
-  const [newSchedule, setNewSchedule] = useState({
+  const emptySchedule = {
     period: 'الحصة الأولى',
     time: '08:00 - 08:45',
     subject: 'لغة عربية',
+    teacherId: '',
     teacher: '',
     room: 'قاعة 101'
-  });
+  };
+  const [newSchedule, setNewSchedule] = useState(emptySchedule);
 
-  // إضافة الحصة للقائمة
-  const handleAddSchedule = (e) => {
+  // إضافة الحصة إلى قاعدة البيانات
+  const handleAddSchedule = async (e) => {
     e.preventDefault();
-    if (!newSchedule.teacher) {
-      alert('الرجاء إدخال اسم المعلم');
+    if (!newSchedule.teacherId) {
+      alert('الرجاء اختيار المعلم');
       return;
     }
+    try {
+      await addSchoolDoc(schoolId, 'schedules', { className: selectedClass, day: activeDay, ...newSchedule });
+      logActivity(schoolId, `تمت إضافة حصة ${newSchedule.subject} لـ ${selectedClass} يوم ${activeDay}`, 'update');
+      setIsModalOpen(false);
+      setNewSchedule(emptySchedule);
+    } catch (err) {
+      alert('تعذر حفظ الحصة: ' + err.message);
+    }
+  };
 
-    const itemToAdd = {
-      id: Date.now(),
-      className: selectedClass,
-      day: activeDay,
-      ...newSchedule
-    };
-
-    setSchedulesData([...schedulesData, itemToAdd]);
-    setIsModalOpen(false);
-    setNewSchedule({
-      period: 'الحصة الأولى',
-      time: '08:00 - 08:45',
-      subject: 'لغة عربية',
-      teacher: '',
-      room: 'قاعة 101'
-    });
+  const handleDeleteSchedule = async (item) => {
+    if (!window.confirm(`حذف حصة ${item.subject}؟`)) return;
+    try {
+      await deleteSchoolDoc(schoolId, 'schedules', item.id);
+    } catch (err) {
+      alert('تعذر حذف الحصة: ' + err.message);
+    }
   };
 
   const days = ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس'];
@@ -151,6 +154,9 @@ export default function Schedules() {
                     <span className="text-xs text-gray-400 flex items-center gap-1">
                       <Clock className="w-3.5 h-3.5 text-amber-500" />
                       {item.time}
+                      <button onClick={() => handleDeleteSchedule(item)} title="حذف" className="mr-2 p-1.5 rounded-lg text-gray-300 hover:text-red-600 hover:bg-red-50 cursor-pointer">
+                        <Trash2 className="w-4 h-4" />
+                      </button>
                     </span>
                   </div>
 
@@ -172,7 +178,7 @@ export default function Schedules() {
               ))
             ) : (
               <div className="col-span-full py-16 text-center bg-white rounded-3xl border border-gray-100 text-gray-400 font-bold shadow-sm">
-                لا توجد حصص مسجلة لـ ({selectedClass}) في يوم {activeDay}. اضغط على "إضافة حصة جديدة" لإضافتها.
+                {loading ? 'جاري التحميل...' : `لا توجد حصص مسجلة لـ (${selectedClass}) في يوم ${activeDay}. اضغط على "إضافة حصة جديدة" لإضافتها.`}
               </div>
             )}
           </div>
@@ -210,14 +216,18 @@ export default function Schedules() {
 
               <div>
                 <label className="block text-xs font-bold text-gray-700 mb-1">اسم المعلم</label>
-                <input
-                  type="text"
-                  placeholder="أدخل اسم المعلم المسؤول"
-                  value={newSchedule.teacher}
-                  onChange={(e) => setNewSchedule({...newSchedule, teacher: e.target.value})}
+                <select
+                  value={newSchedule.teacherId}
+                  onChange={(e) => {
+                    const t = teachers.find((x) => x.id === e.target.value);
+                    setNewSchedule({...newSchedule, teacherId: e.target.value, teacher: t ? t.name : ''});
+                  }}
                   className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-2.5 text-sm font-bold outline-none focus:border-amber-500"
                   required
-                />
+                >
+                  <option value="">{teachers.length ? 'اختر المعلم' : 'أضف معلمين أولاً من إدارة المستخدمين'}</option>
+                  {teachers.map((t) => <option key={t.id} value={t.id}>{t.name}{t.department !== '-' ? ` (${t.department})` : ''}</option>)}
+                </select>
               </div>
 
               <div className="grid grid-cols-2 gap-4">

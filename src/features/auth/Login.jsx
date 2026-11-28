@@ -1,44 +1,40 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
-  GraduationCap,
   Mail,
   Lock,
   Eye,
   EyeOff,
-  ShieldCheck,
-  UserCheck,
-  BookOpen,
   ArrowRight,
   Sparkles
 } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { useAuth } from '../../context/AuthContext';
+import AnimatedLogo from '../../components/AnimatedLogo';
+import HeroIllustration from '../../components/HeroIllustration';
+import { ROLE_HOME } from '../../services/users';
 
 export default function Login() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [role, setRole] = useState('student');
   const [showPassword, setShowPassword] = useState(false);
+  const [error, setError] = useState('');
+  const [submitting, setSubmitting] = useState(false);
   const navigate = useNavigate();
+  const { login } = useAuth();
 
-  const handleLogin = (e) => {
+  const handleLogin = async (e) => {
     e.preventDefault();
-    console.log({ email, password, role });
-
-    if (role === 'admin') {
-      navigate('/admin');
-    } else if (role === 'teacher') {
-      navigate('/teacher');
+    setError('');
+    setSubmitting(true);
+    const result = await login(email, password);
+    setSubmitting(false);
+    if (result.success) {
+      navigate(ROLE_HOME[result.role] || '/login', { replace: true });
     } else {
-      navigate('/student');
+      setError(result.message);
     }
   };
-
-  // بيانات أزرار الأدوار مع الأيقونات الخاصة بكل دور
-  const roles = [
-    { id: 'admin', label: 'مدير', icon: ShieldCheck, desc: 'إدارة النظام' },
-    { id: 'teacher', label: 'مدرس', icon: UserCheck, desc: 'الصفوف والدرجات' },
-    { id: 'student', label: 'طالب', icon: BookOpen, desc: 'الجدول والواجبات' },
-  ];
 
   return (
     <div className="min-h-screen flex bg-gray-50 font-sans" dir="rtl">
@@ -49,26 +45,40 @@ export default function Login() {
         <div className="absolute -bottom-24 -left-24 w-96 h-96 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none"></div>
 
         {/* الشعار العلوي */}
-        <div className="flex items-center gap-3 relative z-10">
-             
-         </div>
-            
-   
-          
+        <motion.div
+          className="flex items-center gap-3 relative z-10"
+          initial={{ opacity: 0, x: 20 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ duration: 0.5 }}
+        >
+          <AnimatedLogo size={44} />
+          <span className="text-xl font-black tracking-wide">Golden School</span>
+        </motion.div>
+
+        {/* رسم متحرك */}
+        <div className="relative z-10 py-4">
+          <HeroIllustration />
+        </div>
 
         {/* محتوى البانر */}
-        <div className="max-w-lg relative z-10 space-y-4">
+        <motion.div
+          className="max-w-lg relative z-10 space-y-4"
+          initial={{ opacity: 0, y: 30 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.7, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}
+        >
           <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-blue-500/10 border border-blue-400/20 text-blue-300 text-xs font-semibold backdrop-blur-md">
             <Sparkles className="w-3.5 h-3.5" />
-            منصة إدارة مدرسية متكاملة بـ React
+            منصة إدارة مدرسية متكاملة
           </div>
-          <h1 className="text-5xl font-black tracking-tight leading-tight">
-            مستقبل التعليم الذكي يبدأ من هنا
+          <h1 className="text-4xl xl:text-5xl font-black tracking-tight leading-tight">
+            مستقبل التعليم الذكي{' '}
+            <span className="bg-gradient-to-l from-amber-200 via-amber-400 to-orange-400 bg-clip-text text-transparent">يبدأ من هنا</span>
           </h1>
           <p className="text-blue-100/80 text-base leading-relaxed">
             نظام متطور يجمع الإدارة، المعلمين، والطلاب في بيئة رقمية واحدة سلسة، تتيح متابعة الحضور، رصد العلامات، والواجبات بكل كفاءة واحترافية.
           </p>
-        </div>
+        </motion.div>
 
         {/* حقوق النشر */}
         <div className="text-xs text-blue-300/60 relative z-10">
@@ -78,47 +88,24 @@ export default function Login() {
 
       {/* القسم الأيسر: نموذج تسجيل الدخول */}
       <div className="w-full lg:w-1/2 flex items-center justify-center p-6 sm:p-12">
-        <div className="max-w-md w-full bg-white p-8 sm:p-10 rounded-3xl shadow-xl shadow-blue-900/5 border border-gray-100/80 transition-all">
+        <motion.div
+          className="max-w-md w-full bg-white p-8 sm:p-10 rounded-3xl shadow-xl shadow-blue-900/5 border border-gray-100/80"
+          initial={{ opacity: 0, y: 30, scale: 0.97 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+        >
          
           {/* رأس النموذج */}
           <div className="text-center mb-8">
-            <div className="lg:hidden w-12 h-12 mx-auto mb-4 rounded-2xl bg-blue-600 flex items-center justify-center shadow-md shadow-blue-600/30">
-              <GraduationCap className="w-6 h-6 text-white" />
+            <div className="lg:hidden w-20 h-20 mx-auto mb-4">
+              <AnimatedLogo size={80} />
             </div>
             <h2 className="text-2xl sm:text-3xl font-bold text-gray-900">أهلاً بك مجدداً</h2>
-            <p className="text-sm text-gray-500 mt-2">اختر صفوتك وسجل دخولك لمعاينة اللوحة مباشرة</p>
+            <p className="text-sm text-gray-500 mt-2">سجّل دخولك بالحساب الذي أعطتك إياه إدارة المدرسة</p>
           </div>
 
           <form onSubmit={handleLogin} className="space-y-6">
            
-            {/* أزرار اختيار الأدوار المحدثة بالأيقونات */}
-            <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-gray-500 mb-2.5">
-                اختر الدور للتجربة السريعة
-              </label>
-              <div className="grid grid-cols-3 gap-3">
-                {roles.map((item) => {
-                  const IconComponent = item.icon;
-                  const isSelected = role === item.id;
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      onClick={() => setRole(item.id)}
-                      className={`flex flex-col items-center justify-center p-3 rounded-2xl border-2 transition-all duration-200 group ${
-                        isSelected
-                          ? 'border-blue-600 bg-blue-50/60 text-blue-700 shadow-sm shadow-blue-100 scale-[1.02]'
-                          : 'border-gray-100 bg-gray-50/50 text-gray-600 hover:border-gray-200 hover:bg-gray-50'
-                      }`}
-                    >
-                      <IconComponent className={`w-5 h-5 mb-1.5 transition-colors ${isSelected ? 'text-blue-600' : 'text-gray-400 group-hover:text-gray-600'}`} />
-                      <span className="text-xs font-bold">{item.label}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
             {/* حقل البريد الإلكتروني */}
             <div className="space-y-1.5">
               <label className="block text-sm font-semibold text-gray-700">البريد الإلكتروني</label>
@@ -162,26 +149,24 @@ export default function Login() {
               </div>
             </div>
 
-            {/* تلميح تجريبي للمعرض */}
-            <div className="flex items-start gap-2.5 bg-blue-50/80 border border-blue-100 p-3.5 rounded-2xl text-xs text-blue-800">
-              <Sparkles className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
-              <div>
-                <span className="font-bold block mb-0.5">جاهز للمعاينة السريعة:</span>
-                حدد الدور المطلوب بالأعلى واضغط زر الدخول مباشرة دون الحاجة لكتابة بيانات معقدة.
+            {error && (
+              <div className="bg-red-50 border border-red-100 p-3.5 rounded-2xl text-sm text-red-700 font-semibold">
+                {error}
               </div>
-            </div>
+            )}
 
             {/* زر تسجيل الدخول */}
             <button
               type="submit"
-              className="w-full group relative inline-flex items-center justify-center gap-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold py-3.5 px-6 rounded-xl shadow-lg shadow-blue-600/25 hover:shadow-xl hover:shadow-blue-600/35 active:scale-[0.99] transition-all duration-200"
+              disabled={submitting}
+              className="disabled:opacity-60 w-full group relative inline-flex items-center justify-center gap-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold py-3.5 px-6 rounded-xl shadow-lg shadow-blue-600/25 hover:shadow-xl hover:shadow-blue-600/35 active:scale-[0.99] transition-all duration-200"
             >
-              <span>تسجيل الدخول للنظام</span>
+              <span>{submitting ? 'جاري الدخول...' : 'تسجيل الدخول للنظام'}</span>
               <ArrowRight className="w-4 h-4 rotate-180 group-hover:-translate-x-1 transition-transform" />
             </button>
           </form>
 
-        </div>
+        </motion.div>
       </div>
     </div>
   );

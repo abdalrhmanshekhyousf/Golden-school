@@ -1,6 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import React from 'react';
+import { useStudentAssignments } from '../../hooks/useStudentAssignments';
 import {
-  BookOpen,
   CheckCircle2,
   Clock,
   FileText,
@@ -12,58 +12,12 @@ import Sidebar from '../../components/Sidbar';
 import Navbar from '../../components/Navbar';
 
 export default function StudentAssignments() {
-  const [assignments, setAssignments] = useState(() => {
-    const saved = localStorage.getItem('school_assignments');
-    return saved ? JSON.parse(saved) : [
-      { id: 1, title: 'وظيفية الجبر رقم (3)', subject: 'رياضيات', dueDate: '2026-09-12', totalMarks: 20, status: 'مطلوب التسليم', grade: '', feedback: '' },
-      { id: 2, title: 'اختبار قصير - المعادلات', subject: 'رياضيات', dueDate: '2026-09-15', totalMarks: 30, status: 'مطلوب التسليم', grade: '', feedback: '' },
-      { id: 3, title: 'مشروع تقنيات الويب', subject: 'حاسوب وتكنولوجيا', dueDate: '2026-09-05', totalMarks: 50, status: 'تم التسليم', grade: 48, feedback: 'ممتاز ومرتب جداً' },
-    ];
-  });
-
-  useEffect(() => {
-    localStorage.setItem('school_assignments', JSON.stringify(assignments));
-  }, [assignments]);
-
-  const pendingCount = assignments.filter(item => item.status === 'مطلوب التسليم').length;
-  const completedCount = assignments.filter(item => item.status !== 'مطلوب التسليم').length;
-
-  const [activeTab, setActiveTab] = useState('pending');
-  const [selectedAssignment, setSelectedAssignment] = useState(null);
-  const [studentAnswerText, setStudentAnswerText] = useState('');
-  const [submitSuccess, setSubmitSuccess] = useState(false);
-
-  const handleOpenSubmitModal = (assignment) => {
-    setSelectedAssignment(assignment);
-    setStudentAnswerText('');
-    setSubmitSuccess(false);
-  };
-
-  const handleSubmitAssignment = (e) => {
-    e.preventDefault();
-    if (!selectedAssignment) return;
-
-    const updated = assignments.map(item => {
-      if (item.id === selectedAssignment.id) {
-        return { ...item, status: 'تم التسليم (بانتظار التصحيح)' };
-      }
-      return item;
-    });
-
-    setAssignments(updated);
-    setSubmitSuccess(true);
-   
-    setTimeout(() => {
-      setSubmitSuccess(false);
-      setSelectedAssignment(null);
-      setActiveTab('completed');
-    }, 2000);
-  };
-
-  const filteredAssignments = assignments.filter(item => {
-    if (activeTab === 'pending') return item.status === 'مطلوب التسليم';
-    return item.status !== 'مطلوب التسليم';
-  });
+  const {
+    filteredAssignments, pendingCount, completedCount,
+    activeTab, setActiveTab, selectedAssignment, setSelectedAssignment,
+    studentAnswerText, setStudentAnswerText, submitSuccess,
+    handleOpenSubmitModal, handleSubmitAssignment,
+  } = useStudentAssignments();
 
   return (
     <div className="min-h-screen bg-gray-50 flex font-sans" dir="rtl">

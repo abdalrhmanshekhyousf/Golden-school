@@ -1,35 +1,80 @@
-import React, { createContext ,useContext,useState} from 'react';
-import { MockUsers } from '../components/layout/menuConfig'
-import { create } from 'zustand'
-import { LogIn, User } from 'lucide-react';
+import React, { createContext, useContext, useEffect, useState } from 'react';
+import { onAuthStateChanged, signInWithEmailAndPassword, signOut } from 'firebase/auth';
+import { doc, getDoc } from 'firebase/firestore';
+import { auth, db } from '../lib/firebase';
+import { getUserProfile, ROLES } from '../services/users';
 
-const AuthContaxt= createContext(null);
-export const AuthProvider =({Children})=>{
-    const [User,setUser] = useState(null);
-    const login =(email,password)=>{
-        const founduser =MockUsers.find((u) => u.email === email && u.password === password);
-        if(founduser){
-            setUser(founduser);
-            return{success:true, role:founduser.role};
-        }
-        return{success:false,message:"البريد الاكتروني او كلمة المرور غير صحيحة "};
-    };
-    const loginAsRole = (role) => {
-        const founduser = MockUsers.find((u)=> u.role === role);
-        if(founduser){
-            setUser(founduser);
-        }
-    };
-    const logout =()=> {
+const AuthContext = createContext(null);
+
+const ERRORS = {
+  'auth/invalid-credential': 'البريد الإلكتروني أو كلمة المرور غير صحيحة',
+  'auth/user-not-found': 'البريد الإلكتروني أو كلمة المرور غير صحيحة',
+  'auth/wrong-password': 'البريد الإلكتروني أو كلمة المرور غير صحيحة',
+  'auth/too-many-requests': 'محاولات كثيرة، حاول لاحقاً',
+  'auth/network-request-failed': 'تعذر الاتصال بالإنترنت',
+};
+
+// يتحقق إن الحساب له ملف وفعّال، وإن مدرسته موجودة وفعّالة
+async function loadAccount(uid) {
+  const profile = await getUserProfile(uid);
+  if (!profile) throw new Error('هذا الحساب غير مرتبط بأي مدرسة');
+  if (profile.status === 'disabled') throw new Error('تم إيقاف هذا الحساب، تواصل مع الإدارة');
+
+  let school = null;
+  if (profile.role !== ROLES.SUPER_ADMIN) {
+    const snap = await getDoc(doc(db, 'schools', profile.schoolId));
+    if (!snap.exists()) throw new Error('المدرسة المرتبطة بهذا الحساب غير موجودة');
+    school = { id: snap.id, ...snap.data() };
+    if (school.status === 'disabled') throw new Error('تم إيقاف حساب المدرسة، تواصل مع إدارة المنصة');
+  }
+  return { profile, school };
+}
+
+export const AuthProvider = ({ children }) => {
+  const [user, setUser] = useState(null);
+  const [school, setSchool] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    return onAuthStateChanged(auth, async (fbUser) => {
+      if (!fbUser) {
         setUser(null);
-    }
+        setSchool(null);
+        setLoading(false);
+        return;
+      }
+      try {
+        const { profile, school } = await loadAccount(fbUser.uid);
+        setUser(profile);
+        setSchool(school);
+      } catch {
+        await signOut(auth);
+      } finally {
+        setLoading(false);
+      }
+    });
+  }, []);
 
+  const login = async (email, password) => {
+    try {
+      const cred = await signInWithEmailAndPassword(auth, email.trim(), password);
+      const { profile, school } = await loadAccount(cred.user.uid);
+      setUser(profile);
+      setSchool(school);
+      return { success: true, role: profile.role };
+    } catch (err) {
+      if (auth.currentUser) await signOut(auth);
+      return { success: false, message: ERRORS[err.code] || err.message };
+    }
+  };
+
+  const logout = () => signOut(auth);
 
   return (
-  <AuthContaxt.Provider value={{User, login , loginAsRole, logout}}>
-    {Children}
-  </AuthContaxt.Provider>
+    <AuthContext.Provider value={{ user, school, schoolId: user?.schoolId ?? null, loading, login, logout }}>
+      {children}
+    </AuthContext.Provider>
   );
 };
 
-export const useAuth = ()=> useContext(Authcontaxt);
+export const useAuth = () => useContext(AuthContext);

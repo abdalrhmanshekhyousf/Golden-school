@@ -1,79 +1,62 @@
 import React, { useState } from 'react';
-import { BookOpen, Calendar, Award, CheckCircle2, FileText, Send } from 'lucide-react';
+import { BookOpen, Calendar, CheckCircle2, FileText, Send } from 'lucide-react';
 import Sidebar from '../../components/Sidbar';
 import Navbar from '../../components/Navbar';
+import { useAuth } from '../../context/AuthContext';
+import { useClassAttendance } from '../../hooks/useClassAttendance';
+import { addSchoolDoc, logActivity } from '../../services/schoolData';
+import { sendNotification } from '../../services/notifications';
 
 export default function TeacherDashboard() {
-  // 1. تعريف حالات إدخال الواجب الجديد لتجنب أخطاء المتغيرات غير المعرفة
+  const { user, schoolId } = useAuth();
+
+  // 1. حقول الواجب الجديد
   const [assignmentTitle, setAssignmentTitle] = useState('');
-  const [selectedSubject, setSelectedSubject] = useState('');
+  const [selectedSubject, setSelectedSubject] = useState(user?.subject || '');
   const [dueDate, setDueDate] = useState('');
   const [totalMarks, setTotalMarks] = useState('');
+  const [publishing, setPublishing] = useState(false);
 
-  // 2. بيانات وهمية لطلاب الفصل لإدارة الحضور والغياب
-  const [students, setStudents] = useState([
-    { id: 1, name: 'سارة خالد', status: 'present' },
-    { id: 2, name: 'عمر ياسر', status: 'present' },
-    { id: 3, name: 'يوسف محمد', status: 'absent' },
-    { id: 4, name: 'لين عبدالله', status: 'late' },
-    { id: 5, name: 'كريم رامي', status: 'present' },
-  ]);
+  // 2. الحضور السريع لليوم (من Firestore)
+  const {
+    classes, selectedClass, setSelectedClass, students, handleStatusChange,
+    save: handleSaveAttendance, saved: attendanceSaved, saving,
+  } = useClassAttendance();
 
-  const [attendanceSaved, setAttendanceSaved] = useState(false);
-
-  // دالة تغيير حالة حضور الطالب
-  const handleStatusChange = (id, newStatus) => {
-    setStudents(students.map(s => s.id === id ? { ...s, status: newStatus } : s));
-  };
-
-  // دالة حفظ الحضور
-  const handleSaveAttendance = () => {
-    localStorage.setItem('school_attendance', JSON.stringify(students));
-    setAttendanceSaved(true);
-    setTimeout(() => setAttendanceSaved(false), 3000);
-  };
-
-  // دالة إنشاء وإرسال الواجب الجديد
-  const handleCreateAssignment = (e) => {
+  // إنشاء الواجب في Firestore وإرسال إشعار لطلاب الصف
+  const handleCreateAssignment = async (e) => {
     e.preventDefault();
-
-    if (!assignmentTitle || !selectedSubject || !dueDate || !totalMarks) {
-      alert('يرجى ملء جميع حقول الواجب بنجاح!');
+    if (!assignmentTitle || !selectedSubject || !dueDate || !totalMarks || !selectedClass) {
+      alert('يرجى ملء جميع حقول الواجب!');
       return;
     }
-
-    const newAssignment = {
-      id: Date.now(),
-      title: assignmentTitle,
-      subject: selectedSubject,
-      dueDate: dueDate,
-      totalMarks: totalMarks,
-      status: 'مطلوب التسليم'
-    };
-
-    // أ. تحديث قائمة الواجبات في localStorage
-    const existingAssignments = JSON.parse(localStorage.getItem('school_assignments') || '[]');
-    localStorage.setItem('school_assignments', JSON.stringify([newAssignment, ...existingAssignments]));
-
-    // ب. إرسال إشعار تلقائي للطلاب في النظام المشترك
-    const existingNotifs = JSON.parse(localStorage.getItem('school_global_notifications') || '[]');
-    const newNotification = {
-      id: Date.now(),
-      title: `واجب جديد في مادة ${selectedSubject}`,
-      message: `قام أستاذ المادة بإدراج واجب جديد: "${assignmentTitle}". يرجى الاطلاع والتسليم قبل ${dueDate}.`,
-      sender: 'معلم المادة',
-      time: 'الآن',
-      read: false
-    };
-    localStorage.setItem('school_global_notifications', JSON.stringify([newNotification, ...existingNotifs]));
-
-    // تفريغ الحقول بعد النجاح
-    setAssignmentTitle('');
-    setSelectedSubject('');
-    setDueDate('');
-    setTotalMarks('');
-
-    alert('تم نشر الواجب وإرسال الإشعار للطلاب بنجاح!');
+    setPublishing(true);
+    try {
+      await addSchoolDoc(schoolId, 'assignments', {
+        title: assignmentTitle,
+        subject: selectedSubject,
+        className: selectedClass,
+        dueDate,
+        totalMarks: Number(totalMarks),
+        teacherId: user.id,
+        teacherName: user.name,
+      });
+      await sendNotification(schoolId, {
+        title: `واجب جديد في مادة ${selectedSubject}`,
+        message: `قام ${user.name} بإدراج واجب جديد: "${assignmentTitle}". يرجى التسليم قبل ${dueDate}.`,
+        sender: user.name,
+        className: selectedClass,
+      });
+      logActivity(schoolId, `نشر ${user.name} واجب "${assignmentTitle}" لـ ${selectedClass}`, 'add');
+      setAssignmentTitle('');
+      setDueDate('');
+      setTotalMarks('');
+      alert('تم نشر الواجب وإرسال الإشعار للطلاب بنجاح!');
+    } catch (err) {
+      alert('تعذر نشر الواجب: ' + err.message);
+    } finally {
+      setPublishing(false);
+    }
   };
 
   return (
@@ -122,20 +105,30 @@ export default function TeacherDashboard() {
                   />
                 </div>
 
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">المادة الدراسية</label>
-                  <select
-                    value={selectedSubject}
-                    onChange={(e) => setSelectedSubject(e.target.value)}
-                    className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white"
-                    required
-                  >
-                    <option value="">اختر المادة...</option>
-                    <option value="الرياضيات">الرياضيات</option>
-                    <option value="العلوم">العلوم</option>
-                    <option value="اللغة العربية">اللغة العربية</option>
-                    <option value="اللغة الإنجليزية">اللغة الإنجليزية</option>
-                  </select>
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">المادة الدراسية</label>
+                    <input
+                      type="text"
+                      value={selectedSubject}
+                      onChange={(e) => setSelectedSubject(e.target.value)}
+                      placeholder="مثال: الرياضيات"
+                      className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white"
+                      required
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">الصف</label>
+                    <select
+                      value={selectedClass}
+                      onChange={(e) => setSelectedClass(e.target.value)}
+                      className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white"
+                      required
+                    >
+                      {classes.length === 0 && <option value="">لا يوجد طلاب بعد</option>}
+                      {classes.map((c) => <option key={c} value={c}>{c}</option>)}
+                    </select>
+                  </div>
                 </div>
 
                 <div className="grid grid-cols-2 gap-4">
@@ -167,7 +160,7 @@ export default function TeacherDashboard() {
                   className="w-full mt-2 bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-3 rounded-xl transition-all flex items-center justify-center gap-2 shadow-lg shadow-indigo-100"
                 >
                   <Send size={18} />
-                  <span>نشر الواجب وإرسال إشعار للطلاب</span>
+                  <span>{publishing ? 'جاري النشر...' : 'نشر الواجب وإرسال إشعار للطلاب'}</span>
                 </button>
               </form>
             </div>
@@ -178,7 +171,7 @@ export default function TeacherDashboard() {
                 <div className="flex items-center justify-between mb-6">
                   <div className="flex items-center gap-3">
                     <div className="p-2 bg-emerald-50 text-emerald-600 rounded-lg">
-                      <Calendar size5={22} />
+                      <Calendar size={22} />
                     </div>
                     <h2 className="text-lg font-bold text-gray-800">سجل الحضور والغياب السريع</h2>
                   </div>
@@ -198,6 +191,7 @@ export default function TeacherDashboard() {
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-gray-100">
+                      {students.length === 0 && (<tr><td colSpan="2" className="p-6 text-center text-gray-400 text-xs">لا يوجد طلاب في هذا الصف</td></tr>)}
                       {students.map((student) => (
                         <tr key={student.id} className="hover:bg-gray-50/50">
                           <td className="p-3 font-medium text-gray-800">{student.name}</td>
@@ -224,7 +218,7 @@ export default function TeacherDashboard() {
                 className="w-full mt-6 bg-emerald-600 hover:bg-emerald-700 text-white font-medium py-2.5 rounded-xl transition-all flex items-center justify-center gap-2 shadow-lg shadow-emerald-100"
               >
                 <CheckCircle2 size={18} />
-                <span>حفظ سجل الحضور</span>
+                <span>{saving ? 'جاري الحفظ...' : `حفظ حضور ${selectedClass || ''} لليوم`}</span>
               </button>
             </div>
 

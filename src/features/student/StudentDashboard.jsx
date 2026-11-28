@@ -1,4 +1,8 @@
-import React, { useState } from 'react';
+import React from 'react';
+import { useStudentAssignments } from '../../hooks/useStudentAssignments';
+import { useAuth } from '../../context/AuthContext';
+import { useSchoolCollection } from '../../hooks/useSchoolCollection';
+import { gradeLabel } from '../../services/grades';
 import {
   BookOpen,
   CheckCircle2,
@@ -12,59 +16,22 @@ import Sidebar from '../../components/Sidbar';
 import Navbar from '../../components/Navbar';
 
 export default function StudentDashboard() {
-  // بيانات الواجبات الخاصة بالطالب
-  const [assignments, setAssignments] = useState([
-    { id: 1, title: 'وظيفية الجبر رقم (3)', subject: 'رياضيات', dueDate: '2026-09-12', totalMarks: 20, status: 'مطلوب التسليم', grade: null, feedback: null },
-    { id: 2, title: 'اختبار قصير - المعادلات', subject: 'رياضيات', dueDate: '2026-09-15', totalMarks: 30, status: 'مطلوب التسليم', grade: null, feedback: null },
-    { id: 3, title: 'مشروع تقنيات الويب', subject: 'حاسوب وتكنولوجيا', dueDate: '2026-09-05', totalMarks: 50, status: 'تم التسليم', grade: 48, feedback: 'ممتاز ومرتب جداً' },
-  ]);
+  const {
+    filteredAssignments, pendingCount, completedCount,
+    activeTab, setActiveTab, selectedAssignment, setSelectedAssignment,
+    studentAnswerText, setStudentAnswerText, submitSuccess,
+    handleOpenSubmitModal, handleSubmitAssignment,
+  } = useStudentAssignments();
 
-  // حساب الإحصائيات بشكل ديناميكي وتفاعلي
-  const pendingCount = assignments.filter(item => item.status === 'مطلوب التسليم').length;
-  const completedCount = assignments.filter(item => item.status.includes('تم التسليم')).length;
-
-  // حالة رفع الحل أو تسليمه
-  const [activeTab, setActiveTab] = useState('pending'); // 'pending' or 'completed'
-  const [selectedAssignment, setSelectedAssignment] = useState(null);
-  const [studentAnswerText, setStudentAnswerText] = useState('');
-  const [submitSuccess, setSubmitSuccess] = useState(false);
-
-  // فتح نافذة تسليم الواجب
-  const handleOpenSubmitModal = (assignment) => {
-    setSelectedAssignment(assignment);
-    setStudentAnswerText('');
-    setSubmitSuccess(false);
-  };
-
-  // إرسال حل الواجب من قبل الطالب (هنا يحدث التفاعل)
-  const handleSubmitAssignment = (e) => {
-    e.preventDefault();
-    if (!selectedAssignment) return;
-
-    // تحديث حالة الواجب في المصفوفة
-    setAssignments(assignments.map(item => {
-      if (item.id === selectedAssignment.id) {
-        return { ...item, status: 'تم التسليم (بانتظار التصحيح)' };
-      }
-      return item;
-    }));
-
-    setSubmitSuccess(true);
-   
-    // إغلاق النافذة بعد ثانيتين
-    setTimeout(() => {
-      setSubmitSuccess(false);
-      setSelectedAssignment(null);
-      // توجيه الطالب لتبويب الواجبات المسلمة لرؤية واجبه
-      setActiveTab('completed');
-    }, 2000);
-  };
-
-  // فلترة الواجبات حسب التبويب النشط
-  const filteredAssignments = assignments.filter(item => {
-    if (activeTab === 'pending') return item.status === 'مطلوب التسليم';
-    return item.status.includes('تم التسليم');
-  });
+  // إحصائيات حقيقية: المعدل من العلامات، والمواد من جدول الصف
+  const { user } = useAuth();
+  const { data: allGrades } = useSchoolCollection('grades', { field: 'studentId', value: user?.id });
+  const { data: schedules } = useSchoolCollection('schedules', { field: 'className', value: user?.class });
+  const myGrades = allGrades.filter((g) => g.studentId === user.id);
+  const scoreSum = myGrades.reduce((s, g) => s + (Number(g.score) || 0), 0);
+  const maxSum = myGrades.reduce((s, g) => s + (Number(g.maxScore) || 0), 0);
+  const average = maxSum ? Math.round((scoreSum / maxSum) * 1000) / 10 : null;
+  const subjectsCount = new Set(schedules.filter((s) => s.className === user.class).map((s) => s.subject)).size;
 
   return (
     <div className="min-h-screen bg-gray-50 flex font-sans" dir="rtl">
@@ -89,7 +56,7 @@ export default function StudentDashboard() {
 
             <div className="flex items-center gap-4 relative z-10">
               <div className="bg-white/10 backdrop-blur-md px-5 py-3 rounded-2xl border border-white/10 text-center">
-                <span className="block text-2xl font-black text-emerald-300">96.5%</span>
+                <span className="block text-2xl font-black text-emerald-300">{average === null ? '—' : `${average}%`}</span>
                 <span className="text-[10px] text-blue-200 font-bold">المعدل التراكمي</span>
               </div>
               <div className="bg-white/10 backdrop-blur-md px-5 py-3 rounded-2xl border border-white/10 text-center transition-all duration-500">
@@ -110,7 +77,7 @@ export default function StudentDashboard() {
               </div>
               <div>
                 <span className="text-xs text-gray-400 font-bold block">المواد المسجلة</span>
-                <span className="text-lg font-black text-gray-900">8 مقررات</span>
+                <span className="text-lg font-black text-gray-900">{subjectsCount} مقررات</span>
               </div>
             </div>
 
@@ -142,7 +109,7 @@ export default function StudentDashboard() {
               </div>
               <div>
                 <span className="text-xs text-gray-400 font-bold block">التقدير العام</span>
-                <span className="text-lg font-black text-indigo-600">ممتاز (أ)</span>
+                <span className="text-lg font-black text-indigo-600">{average === null ? 'لا يوجد بعد' : gradeLabel(average)}</span>
               </div>
             </div>
           </div>

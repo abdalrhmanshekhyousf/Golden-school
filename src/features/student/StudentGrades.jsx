@@ -1,32 +1,24 @@
-import React, { useState, useEffect } from 'react';
+import React, { useMemo } from 'react';
+import { useAuth } from '../../context/AuthContext';
+import { useSchoolCollection } from '../../hooks/useSchoolCollection';
+import { toGradeRow } from '../../services/grades';
 import {
   Award,
   Sparkles,
-  BookOpen,
-  CheckCircle2,
-  TrendingUp,
-  FileText,
   Star
 } from 'lucide-react';
 import Sidebar from '../../components/Sidbar';
 import Navbar from '../../components/Navbar';
 
 export default function StudentGrades() {
-  // جلب سجل العلامات من الـ localStorage (المشترك مع لوحة المعلم)، أو الاعتماد على البيانات الافتراضية
-  const [gradesData, setGradesData] = useState(() => {
-    const saved = localStorage.getItem('school_student_grades');
-    return saved ? JSON.parse(saved) : [
-      { id: 1, subject: 'رياضيات (جبر وهندسة)', examName: 'اختبار الشهر الأول', score: 28, maxScore: 30, percentage: 93, status: 'ممتاز', date: '2026-08-20' },
-      { id: 2, subject: 'لغة إنجليزية', examName: 'اختبار القواعد والمهارات', score: 24, maxScore: 25, percentage: 96, status: 'ممتاز', date: '2026-08-25' },
-      { id: 3, subject: 'حاسوب وتكنولوجيا', examName: 'مشروع تطبيق الويب (React)', score: 48, maxScore: 50, percentage: 96, status: 'ممتاز', date: '2026-09-02' },
-      { id: 4, subject: 'علوم وحياة', examName: 'الاختبار القصير الأول', score: 18, maxScore: 20, percentage: 90, status: 'جيد جداً', date: '2026-09-03' },
-    ];
-  });
-
-  // تحديث التخزين المحلي لضمان التزامن
-  useEffect(() => {
-    localStorage.setItem('school_student_grades', JSON.stringify(gradesData));
-  }, [gradesData]);
+  // علامات الطالب من Firestore (يرصدها المعلم عند تصحيح الواجبات)
+  const { user } = useAuth();
+  const { data: allGrades } = useSchoolCollection('grades', { field: 'studentId', value: user?.id });
+  const gradesData = useMemo(
+    () => allGrades.filter((g) => g.studentId === user.id).map(toGradeRow)
+      .sort((a, b) => (b.date || '').localeCompare(a.date || '')),
+    [allGrades, user.id],
+  );
 
   // حساب المعدل العام والتقديرات
   const totalScoreSum = gradesData.reduce((acc, curr) => acc + curr.score, 0);

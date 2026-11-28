@@ -1,48 +1,25 @@
 import React, { useState } from 'react';
+import { useClassAttendance } from '../../hooks/useClassAttendance';
 import {
   CheckSquare,
   Calendar,
   Search,
-  Filter,
   CheckCircle2,
   XCircle,
   Clock,
   Save,
   Users,
-  Sparkles,
   AlertCircle
 } from 'lucide-react';
 import Sidebar from '../../components/Sidbar';
 import Navbar from '../../components/Navbar';
 
 export default function TeacherAttendance() {
-  const [selectedClass, setSelectedClass] = useState('الصف الثامن (أ)');
-  const [selectedDate, setSelectedDate] = useState('2026-09-07');
+  const {
+    loading, classes, selectedClass, setSelectedClass, selectedDate, setSelectedDate,
+    students, handleStatusChange, save: handleSave, saving, saved: successMessage,
+  } = useClassAttendance();
   const [searchQuery, setSearchQuery] = useState('');
-  const [successMessage, setSuccessMessage] = useState(false);
-
-  // قائمة الطلاب الافتراضية
-  const [students, setStudents] = useState([
-    { id: 1, name: 'سارة خالد', className: 'الصف الثامن (أ)', status: 'present', notes: 'منتظمة' },
-    { id: 2, name: 'عمر ياسر', className: 'الصف الثامن (أ)', status: 'present', notes: '-' },
-    { id: 3, name: 'يوسف محمد', className: 'الصف الثامن (أ)', status: 'absent', notes: 'عذر مسبق' },
-    { id: 4, name: 'لين عبدالله', className: 'الصف الثامن (أ)', status: 'late', notes: 'تأخر 10 دقائق' },
-    { id: 5, name: 'كريم رامي', className: 'الصف الثامن (أ)', status: 'present', notes: '-' },
-    { id: 6, name: 'نور الهدى', className: 'الصف الثامن (أ)', status: 'present', notes: '-' },
-    { id: 7, name: 'أحمد ماهر', className: 'الصف الثامن (أ)', status: 'absent', notes: 'بدون عذر' },
-  ]);
-
-  // دالة لتغيير حالة حضور الطالب
-  const handleStatusChange = (id, status) => {
-    setStudents(students.map(s => s.id === id ? { ...s, status } : s));
-    setSuccessMessage(false);
-  };
-
-  // حفظ التغييرات
-  const handleSave = () => {
-    setSuccessMessage(true);
-    setTimeout(() => setSuccessMessage(false), 4000);
-  };
 
   // تصفية الطلاب حسب البحث
   const filteredStudents = students.filter(student =>
@@ -50,7 +27,6 @@ export default function TeacherAttendance() {
   );
 
   // إحصائيات سريعة للرصد الحالي
-  const totalStudents = students.length;
   const presentCount = students.filter(s => s.status === 'present').length;
   const absentCount = students.filter(s => s.status === 'absent').length;
   const lateCount = students.filter(s => s.status === 'late').length;
@@ -108,10 +84,8 @@ export default function TeacherAttendance() {
                 onChange={(e) => setSelectedClass(e.target.value)}
                 className="w-full bg-gray-50 border border-gray-200 rounded-2xl px-4 py-3 text-xs font-bold text-gray-800 focus:outline-none focus:border-blue-600 transition-all cursor-pointer"
               >
-                <option value="الصف الثامن (أ)">الصف الثامن (أ)</option>
-                <option value="الصف الثامن (ب)">الصف الثامن (ب)</option>
-                <option value="الصف التاسع (أ)">الصف التاسع (أ)</option>
-                <option value="الصف التاسع (ب)">الصف التاسع (ب)</option>
+                {classes.length === 0 && <option value="">{loading ? 'جاري التحميل...' : 'لا يوجد طلاب بعد'}</option>}
+                {classes.map((c) => <option key={c} value={c}>{c}</option>)}
               </select>
             </div>
 
@@ -236,7 +210,7 @@ export default function TeacherAttendance() {
                   ) : (
                     <tr>
                       <td colSpan="5" className="py-12 text-center text-gray-400 text-xs">
-                        لم يتم العثور على أي طالب مطابق للبحث.
+                        {students.length === 0 ? 'لا يوجد طلاب في هذا الصف. يضيفهم مدير المدرسة من إدارة المستخدمين.' : 'لم يتم العثور على أي طالب مطابق للبحث.'}
                       </td>
                     </tr>
                   )}
@@ -258,9 +232,10 @@ export default function TeacherAttendance() {
 
               <button
                 onClick={handleSave}
-                className="w-full sm:w-auto bg-blue-600 hover:bg-blue-700 text-white font-bold px-8 py-3 rounded-2xl text-xs flex items-center justify-center gap-2 shadow-lg shadow-blue-600/25 transition-all cursor-pointer"
+                disabled={saving || students.length === 0}
+                className="w-full sm:w-auto bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white font-bold px-8 py-3 rounded-2xl text-xs flex items-center justify-center gap-2 shadow-lg shadow-blue-600/25 transition-all cursor-pointer"
               >
-                <Save className="w-4 h-4" /> حفظ واعتماد السجل
+                <Save className="w-4 h-4" /> {saving ? 'جاري الحفظ...' : 'حفظ واعتماد السجل'}
               </button>
             </div>
 

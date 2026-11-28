@@ -1,102 +1,144 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   FileText,
-  Award,
   PlusCircle,
   CheckCircle2,
   Clock,
   BookOpen,
-  Users,
   Save,
-  Sparkles,
   X,
-  Send,
   CheckCircle
 } from 'lucide-react';
 import Sidebar from '../../components/Sidbar';
 import Navbar from '../../components/Navbar';
+import { useAuth } from '../../context/AuthContext';
+import { useSchoolCollection } from '../../hooks/useSchoolCollection';
+import { useSchoolUsers } from '../../hooks/useSchoolUsers';
+import { addSchoolDoc, setSchoolDoc, logActivity, byNewest, submissionId } from '../../services/schoolData';
+import { sendNotification } from '../../services/notifications';
+
+const NO_ASSIGNMENT = { id: null, title: 'لا يوجد واجب محدد', subject: '-', className: '-', totalMarks: 0 };
 
 export default function TeacherGrades() {
-  // قائمة الواجبات المتاحة
-  const [assignments, setAssignments] = useState([
-    { id: 1, title: 'وظيفية الجبر رقم (3)', subject: 'رياضيات', className: 'الصف الثامن (أ)', dueDate: '2026-09-12', totalMarks: 20 },
-    { id: 2, title: 'اختبار قصير - المعادلات', subject: 'رياضيات', className: 'الصف التاسع (ب)', dueDate: '2026-09-15', totalMarks: 30 },
-  ]);
+  const { user, schoolId } = useAuth();
+  const { users } = useSchoolUsers();
+  const { data: allAssignments } = useSchoolCollection('assignments');
+  const { data: allSubmissions } = useSchoolCollection('submissions');
+
+  // واجبات هذا المعلم فقط
+  const assignments = useMemo(
+    () => allAssignments.filter((a) => a.teacherId === user.id).sort(byNewest),
+    [allAssignments, user.id],
+  );
+  const classes = useMemo(
+    () => [...new Set(users.filter((u) => u.raw.role === 'student' && u.raw.class).map((u) => u.raw.class))].sort(),
+    [users],
+  );
 
   // الواجب المحدد حالياً للعرض أو التصحيح
-  const [selectedAssignment, setSelectedAssignment] = useState(assignments[0]);
+  const [selectedId, setSelectedId] = useState(null);
+  const selectedAssignment = assignments.find((a) => a.id === selectedId) || assignments[0] || NO_ASSIGNMENT;
+  const setSelectedAssignment = (a) => { setSelectedId(a.id); setDraft({}); };
 
   // حالة نافذة إضافة واجب جديد
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [newAssignment, setNewAssignment] = useState({
-    title: '',
-    subject: 'رياضيات',
-    className: 'الصف الثامن (أ)',
-    dueDate: '',
-    totalMarks: 20
-  });
+  const emptyAssignment = { title: '', subject: user?.subject || '', className: '', dueDate: '', totalMarks: 20 };
+  const [newAssignment, setNewAssignment] = useState(emptyAssignment);
 
-  // تسليمات الطلاب للواجب المحدد مع علامات التصحيح
-  const [submissions, setSubmissions] = useState({
-    1: [ // واجب رقم 1
-      { studentId: 1, studentName: 'سارة خالد', status: 'تم التسليم', submittedDate: '2026-09-06', grade: 18, feedback: 'ممتاز ومرتب' },
-      { studentId: 2, studentName: 'عمر ياسر', status: 'تم التسليم', submittedDate: '2026-09-07', grade: 15, feedback: 'بحاجة لتدقيق السؤال الثاني' },
-      { studentId: 3, studentName: 'يوسف محمد', status: 'لم يتم التسليم', submittedDate: '-', grade: '', feedback: '' },
-      { studentId: 4, studentName: 'لين عبدالله', status: 'تم التسليم', submittedDate: '2026-09-06', grade: 20, feedback: 'إجابة نموذجية مثالية' },
-    ],
-    2: [ // واجب رقم 2
-      { studentId: 1, studentName: 'سارة خالد', status: 'تم التسليم', submittedDate: '2026-09-07', grade: 28, feedback: 'رائع جداً' },
-      { studentId: 2, studentName: 'عمر ياسر', status: 'لم يتم التسليم', submittedDate: '-', grade: '', feedback: '' },
-    ]
-  });
-
+  const [draft, setDraft] = useState({}); // { studentId: { grade, feedback } }
   const [successMsg, setSuccessMsg] = useState(false);
+  const [saving, setSaving] = useState(false);
 
   // إضافة واجب جديد
-  const handleAddAssignment = (e) => {
+  const handleAddAssignment = async (e) => {
     e.preventDefault();
-    if (!newAssignment.title || !newAssignment.dueDate) return;
-
-    const newId = assignments.length + 1;
-    const createdAssignment = { id: newId, ...newAssignment };
-   
-    setAssignments([...assignments, createdAssignment]);
-    setSubmissions({
-      ...submissions,
-      [newId]: [
-        { studentId: 1, studentName: 'سارة خالد', status: 'لم يتم التسليم', submittedDate: '-', grade: '', feedback: '' },
-        { studentId: 2, studentName: 'عمر ياسر', status: 'لم يتم التسليم', submittedDate: '-', grade: '', feedback: '' },
-      ]
-    });
-
-    setSelectedAssignment(createdAssignment);
-    setIsModalOpen(false);
-    setNewAssignment({ title: '', subject: 'رياضيات', className: 'الصف الثامن (أ)', dueDate: '', totalMarks: 20 });
+    const className = newAssignment.className || classes[0];
+    if (!newAssignment.title || !newAssignment.dueDate || !className) return;
+    try {
+      const ref = await addSchoolDoc(schoolId, 'assignments', {
+        ...newAssignment,
+        className,
+        totalMarks: Number(newAssignment.totalMarks) || 0,
+        teacherId: user.id,
+        teacherName: user.name,
+      });
+      sendNotification(schoolId, {
+        title: `واجب جديد في مادة ${newAssignment.subject}`,
+        message: `"${newAssignment.title}" - آخر موعد للتسليم ${newAssignment.dueDate}`,
+        sender: user.name,
+        className,
+      });
+      logActivity(schoolId, `نشر ${user.name} واجب "${newAssignment.title}" لـ ${className}`, 'add');
+      setSelectedId(ref.id);
+      setIsModalOpen(false);
+      setNewAssignment(emptyAssignment);
+    } catch (err) {
+      alert('تعذر إضافة الواجب: ' + err.message);
+    }
   };
+
+  // كل طلاب صف الواجب + تسليماتهم المحفوظة + التعديلات غير المحفوظة
+  const currentSubmissions = useMemo(() => {
+    if (!selectedAssignment.id) return [];
+    const subs = Object.fromEntries(
+      allSubmissions.filter((s) => s.assignmentId === selectedAssignment.id).map((s) => [s.studentId, s]),
+    );
+    return users
+      .filter((u) => u.raw.role === 'student' && u.raw.class === selectedAssignment.className)
+      .map((u) => {
+        const s = subs[u.id] || {};
+        return {
+          studentId: u.id,
+          studentName: u.name,
+          status: s.status || 'لم يتم التسليم',
+          submittedDate: s.submittedDate || '-',
+          answer: s.answer || '',
+          grade: draft[u.id]?.grade ?? s.grade ?? '',
+          feedback: draft[u.id]?.feedback ?? s.feedback ?? '',
+        };
+      });
+  }, [users, allSubmissions, selectedAssignment, draft]);
 
   // تعديل درجة طالب أو ملاحظاته في الواجب الحالي
   const handleGradeChange = (studentId, field, value) => {
-    const currentSubList = submissions[selectedAssignment.id] || [];
-    const updatedList = currentSubList.map(sub => {
-      if (sub.studentId === studentId) {
-        return { ...sub, [field]: value };
-      }
-      return sub;
-    });
-
-    setSubmissions({
-      ...submissions,
-      [selectedAssignment.id]: updatedList
-    });
+    setDraft((d) => ({ ...d, [studentId]: { ...d[studentId], [field]: value } }));
     setSuccessMsg(false);
   };
 
-  const handleSaveAll = () => {
-    setSuccessMsg(true);
-    setTimeout(() => setSuccessMsg(false), 4000);
+  // حفظ العلامات: في التسليم + في سجل علامات الطالب
+  const handleSaveAll = async () => {
+    const a = selectedAssignment;
+    const changed = currentSubmissions.filter((s) => draft[s.studentId]);
+    if (!changed.length) return;
+    setSaving(true);
+    try {
+      await Promise.all(changed.flatMap((s) => {
+        const grade = s.grade === '' ? null : Number(s.grade);
+        const writes = [
+          setSchoolDoc(schoolId, 'submissions', submissionId(a.id, s.studentId), {
+            assignmentId: a.id, studentId: s.studentId, studentName: s.studentName,
+            status: s.status, grade, feedback: s.feedback,
+          }),
+        ];
+        if (grade !== null) {
+          writes.push(setSchoolDoc(schoolId, 'grades', `asg_${a.id}_${s.studentId}`, {
+            studentId: s.studentId, studentName: s.studentName, subject: a.subject,
+            examName: a.title, score: grade, maxScore: a.totalMarks,
+            date: new Date().toISOString().slice(0, 10), teacherId: user.id, feedback: s.feedback,
+          }));
+        }
+        return writes;
+      }));
+      logActivity(schoolId, `صحّح ${user.name} واجب "${a.title}"`, 'edit');
+      setDraft({});
+      setSuccessMsg(true);
+      setTimeout(() => setSuccessMsg(false), 4000);
+    } catch (err) {
+      alert('تعذر حفظ العلامات: ' + err.message);
+    } finally {
+      setSaving(false);
+    }
   };
-
-  const currentSubmissions = submissions[selectedAssignment.id] || [];
 
   return (
     <div className="min-h-screen bg-gray-50 flex font-sans" dir="rtl">
@@ -215,6 +257,7 @@ export default function TeacherGrades() {
                           <div>
                             <span className="text-gray-900 text-xs sm:text-sm block">{sub.studentName}</span>
                             <span className="text-[10px] text-gray-400 font-normal">تاريخ التسليم: {sub.submittedDate}</span>
+                            {sub.answer && <span className="text-[11px] text-blue-700 font-normal block mt-1 max-w-xs">الحل: {sub.answer}</span>}
                           </div>
                         </div>
                       </td>
@@ -264,9 +307,10 @@ export default function TeacherGrades() {
 
               <button
                 onClick={handleSaveAll}
-                className="w-full sm:w-auto bg-blue-600 hover:bg-blue-700 text-white font-bold px-8 py-3 rounded-2xl text-xs flex items-center justify-center gap-2 shadow-lg shadow-blue-600/25 transition-all cursor-pointer"
+                disabled={saving}
+                className="w-full sm:w-auto bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white font-bold px-8 py-3 rounded-2xl text-xs flex items-center justify-center gap-2 shadow-lg shadow-blue-600/25 transition-all cursor-pointer"
               >
-                <Save className="w-4 h-4" /> حفظ واعتماد التصحيح
+                <Save className="w-4 h-4" /> {saving ? 'جاري الحفظ...' : 'حفظ واعتماد التصحيح'}
               </button>
             </div>
 
@@ -308,28 +352,25 @@ export default function TeacherGrades() {
                 <div className="space-y-1.5">
                   <label className="text-xs font-bold text-gray-700">الصف الدراسي</label>
                   <select
-                    value={newAssignment.className}
+                    value={newAssignment.className || classes[0] || ''}
                     onChange={(e) => setNewAssignment({...newAssignment, className: e.target.value})}
                     className="w-full bg-gray-50 border border-gray-200 rounded-2xl px-4 py-3 text-xs font-bold text-gray-800 focus:outline-none focus:border-blue-600"
                   >
-                    <option value="الصف الثامن (أ)">الصف الثامن (أ)</option>
-                    <option value="الصف الثامن (ب)">الصف الثامن (ب)</option>
-                    <option value="الصف التاسع (أ)">الصف التاسع (أ)</option>
-                    <option value="الصف التاسع (ب)">الصف التاسع (ب)</option>
+                    {classes.length === 0 && <option value="">لا يوجد طلاب بعد</option>}
+                    {classes.map((c) => <option key={c} value={c}>{c}</option>)}
                   </select>
                 </div>
 
                 <div className="space-y-1.5">
                   <label className="text-xs font-bold text-gray-700">المادة التعليمية</label>
-                  <select
+                  <input
+                    type="text"
+                    required
+                    placeholder="مثال: رياضيات"
                     value={newAssignment.subject}
                     onChange={(e) => setNewAssignment({...newAssignment, subject: e.target.value})}
                     className="w-full bg-gray-50 border border-gray-200 rounded-2xl px-4 py-3 text-xs font-bold text-gray-800 focus:outline-none focus:border-blue-600"
-                  >
-                    <option value="رياضيات">رياضيات</option>
-                    <option value="جبر وتفاضل">جبر وتفاضل</option>
-                    <option value="هندسة فراغية">هندسة فراغية</option>
-                  </select>
+                  />
                 </div>
               </div>
 

@@ -66,3 +66,73 @@ img {
   max-width: 100%;
   display: block;
 }
+
+
+/* ===================== الأنيميشن العامة ===================== */
+
+@keyframes gs-fade-up {
+  from { opacity: 0; transform: translateY(18px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes gs-pop {
+  from { opacity: 0; transform: scale(0.92) translateY(10px); }
+  to   { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+@keyframes gs-fade { from { opacity: 0; } to { opacity: 1; } }
+
+@keyframes gs-shimmer {
+  0%   { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+/* أقسام كل صفحة تظهر بالتتابع */
+main > * {
+  animation: gs-fade-up 0.55s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+main > *:nth-child(1) { animation-delay: 0.02s; }
+main > *:nth-child(2) { animation-delay: 0.08s; }
+main > *:nth-child(3) { animation-delay: 0.14s; }
+main > *:nth-child(4) { animation-delay: 0.20s; }
+main > *:nth-child(5) { animation-delay: 0.26s; }
+main > *:nth-child(n+6) { animation-delay: 0.32s; }
+
+/* البطاقات داخل الشبكات تظهر واحدة وراء الثانية */
+main .grid > * {
+  animation: gs-fade-up 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+main .grid > *:nth-child(2) { animation-delay: 0.06s; }
+main .grid > *:nth-child(3) { animation-delay: 0.12s; }
+main .grid > *:nth-child(4) { animation-delay: 0.18s; }
+main .grid > *:nth-child(n+5) { animation-delay: 0.24s; }
+
+/* رفع خفيف للبطاقات عند المرور */
+main .rounded-3xl.shadow-sm {
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+main .rounded-3xl.shadow-sm:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 30px -12px rgb(15 23 42 / 0.18);
+}
+
+/* صفوف الجداول */
+tbody tr { animation: gs-fade 0.4s ease backwards; }
+
+/* النوافذ المنبثقة */
+.fixed.inset-0.z-50,
+.fixed.inset-0[class*="z-50"] { animation: gs-fade 0.2s ease backwards; }
+.fixed.inset-0 > div { animation: gs-pop 0.3s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+
+/* الأزرار */
+button { transition: transform 0.15s ease, background-color 0.2s ease, box-shadow 0.2s ease; }
+button:active:not(:disabled) { transform: scale(0.97); }
+
+/* احترام إعداد "تقليل الحركة" */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
