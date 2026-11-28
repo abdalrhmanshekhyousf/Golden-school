@@ -25,3 +25,6 @@ dist-ssr
 
 # Firebase secrets
 .env
+
+# PWA dev service worker (generated)
+dev-dist
